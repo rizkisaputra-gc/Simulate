@@ -253,6 +253,10 @@
                 </button>
             </div>
 
+            <a href="layout/index.html" target="_top" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] font-semibold whitespace-nowrap transition" title="Kembali ke layout gedung">
+                Layout Gedung
+            </a>
+
             <!-- Open Time Study & Process Management Modal -->
             <button onclick="openTimeStudyModal('update')" class="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white text-[11px] font-bold shadow-lg flex items-center gap-1.5 transition" title="Input / Update Cycle Time atau Tambah Proses Baru">
                 <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
@@ -3905,9 +3909,22 @@
             updateDetailInspector();
         });
 
+        const twinRoute = new URLSearchParams(window.location.search);
+        const requestedProductKey = twinRoute.get('product');
+        const startupProductKey = Object.prototype.hasOwnProperty.call(cp3Database, requestedProductKey)
+            ? requestedProductKey
+            : 'pentol';
+        const requestedMode = twinRoute.get('mode');
+        const startupMode = requestedMode === 'rekomendasi' ? 'rekomendasi' : 'existing';
+        const startupStationId = twinRoute.get('station');
+
         window.onload = function () {
             lucide.createIcons();
-            switchProduct('pentol');
+            switchProduct(startupProductKey);
+            if (startupMode !== 'existing') setLayoutMode(startupMode);
+            if (startupStationId && stationsData.some(station => station.id === startupStationId)) {
+                selectStationById(startupStationId, false);
+            }
             animate();
         };
     </script>
