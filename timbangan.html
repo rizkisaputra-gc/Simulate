@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UI/UX Timbangan Raw Material Ayam (Android HMI)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        scaleBlue: '#58ADE8',
+                        scaleNavy: '#17283A',
+                        scaleOrange: '#F38221',
+                        scaleOrangeHover: '#E07012',
+                        bezelGray: '#646A67',
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        .industrial-bezel {
+            background: linear-gradient(145deg, #6e7471 0%, #595f5c 100%);
+            box-shadow:
+                0 25px 50px -12px rgba(15, 23, 42, 0.45),
+                inset 0 2px 3px rgba(255, 255, 255, 0.25),
+                inset 0 -3px 6px rgba(0, 0, 0, 0.35);
+        }
+        .hmi-orange-btn {
+            background-color: #F38221;
+            box-shadow: 0 2px 0 #b85b0c, inset 0 1px 0 rgba(255, 255, 255, 0.25);
+            transition: transform 0.08s ease, background-color 0.12s ease;
+        }
+        .hmi-orange-btn:hover {
+            background-color: #e27314;
+        }
+        .hmi-orange-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 0 0 #b85b0c;
+        }
+        @media print {
+            body * {
+                visibility: hidden !important;
+            }
+            #bincardPrintableArea, #bincardPrintableArea * {
+                visibility: visible !important;
+            }
+            #bincardPrintableArea {
+                position: fixed !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 100% !important;
+                max-width: 440px !important;
+                border: 2px solid #000 !important;
+                box-shadow: none !important;
+                background: #fff !important;
+                color: #000 !important;
+            }
+            #tallyPrintableArea, #tallyPrintableArea * {
+                visibility: visible !important;
+            }
+            #tallyPrintableArea {
+                position: fixed !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                border: 2px solid #000 !important;
+                box-shadow: none !important;
+                background: #fff !important;
+                color: #000 !important;
+                font-size: 11px !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-200 min-h-screen flex flex-col items-center justify-center p-2 sm:p-4 select-none">
+
+    <!-- Bilah Simulasi & Warehouse Outbound di Atas Bezel -->
+    <div class="w-full max-w-[1060px] mb-3 bg-white/90 backdrop-blur border border-slate-300 rounded-2xl px-4 py-2 flex flex-wrap items-center justify-between gap-2 shadow-sm text-xs">
+            <div class="flex items-center gap-2 text-slate-700 font-semibold">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#F38221]"></span>
+                <span>Simulasi Container (Std: 20.00 kg ± 0.16 kg):</span>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+                <button onclick="simulateLoad(20.16)" class="px-2.5 py-1 rounded-lg bg-slate-800 text-white font-mono font-bold hover:bg-slate-700 transition">Container #10 (20.16 kg)</button>
+                <button onclick="simulateRandomBasket()" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white font-semibold hover:bg-sky-500 transition">+ Container ~20 kg (±0.16)</button>
+                <button onclick="simulateLoad(19.65)" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white font-semibold hover:bg-amber-500 transition">Tes Di Luar Toleransi (19.65 kg)</button>
+                <button onclick="openModal('manualWeightModal')" class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-300 text-slate-800 font-semibold hover:bg-slate-200 transition">Input Angka Manual</button>
+                <button onclick="openTallySheetModal()" class="px-2.5 py-1 rounded-lg bg-amber-700 text-white font-bold hover:bg-amber-600 transition shadow-xs">Form Tally Sheet & Komplain Supplier</button>
+                <button onclick="openWarehouseScanModal()" class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white font-bold hover:bg-emerald-600 transition shadow-xs">Scan QR Warehouse (Outbound)</button>
+            </div>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- BEZEL PERANGKAT KERAS TABLET TIMBANGAN INDUSTRI ANDROID                -->
+        <!-- ===================================================================== -->
+        <div class="industrial-bezel w-full max-w-[1060px] rounded-[26px] sm:rounded-[34px] p-3.5 sm:p-6 md:p-7 relative border border-slate-500/60">
+            <!-- Kamera / Sensor Bezel Atas -->
+            <div class="w-2.5 h-2.5 rounded-full bg-slate-800/80 mx-auto mb-2 sm:mb-3 shadow-inner border border-slate-600/40"></div>
+
+            <!-- LAYAR SENTUH ANDROID HMI (RASIO WIDESCREEN TABLET INDUSTRI) -->
+            <div class="w-full rounded-[6px] overflow-hidden border-2 border-slate-900 shadow-2xl flex flex-col bg-scaleNavy">
+
+                <!-- 1. TOP BAR GELAP (#17283A) -->
+                <header class="bg-scaleNavy text-white px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/80">
+                    <!-- Kiri: Nama Supplier & Jenis Raw Material -->
+                    <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+                        <button onclick="openModal('supplierModal')" title="Klik untuk ganti Supplier" class="flex items-center gap-2 bg-white hover:bg-slate-100 text-slate-900 px-2.5 py-1 rounded-[3px] shadow-xs transition text-left">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 border-r border-slate-300 pr-1.5">Supplier</span>
+                            <span id="supplierText" class="text-xs sm:text-sm font-extrabold text-slate-900 tracking-tight">PT Sentra Daging Unggas</span>
+                        </button>
+
+                        <button onclick="openModal('jenisModal')" title="Klik untuk ganti Jenis Ayam" class="flex items-center gap-2 bg-slate-800/90 hover:bg-slate-700 border border-slate-600/80 px-2.5 py-1 rounded-[3px] transition text-left">
+                            <span class="w-6 h-6 rounded-[3px] bg-scaleOrange text-white flex items-center justify-center shrink-0 shadow-sm">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                                </svg>
+                            </span>
+                            <div class="leading-tight">
+                                <span class="text-[10px] font-semibold text-sky-300 uppercase block">Jenis :</span>
+                                <span id="jenisText" class="text-xs sm:text-sm font-extrabold text-white tracking-tight">Boneless Paha</span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <!-- Tengah: Badge Oranye (#F38221) untuk Indikator 'Kondisi : Kuning' -->
+                    <button onclick="openModal('kondisiModal')" title="Klik untuk ubah Kondisi QC" class="hmi-orange-btn px-3.5 py-1.5 rounded-[3px] text-white flex items-center gap-1.5 mx-auto sm:mx-0">
+                        <span class="text-[11px] font-bold opacity-90">Kondisi :</span>
+                        <span id="kondisiBadgeText" class="text-xs sm:text-sm font-black uppercase tracking-wide flex items-center gap-1.5">
+                            <span id="kondisiDot" class="w-2.5 h-2.5 rounded-full bg-yellow-300 border border-slate-900/40"></span>
+                            Kuning
+                        </span>
+                    </button>
+
+                    <!-- Kanan: Jam Real-Time & Status 'Scale 1 (Ayam) 90%' -->
+                    <div class="flex items-center gap-3 ml-auto sm:ml-0">
+                        <div class="bg-slate-900/90 border border-slate-700 px-2.5 py-1 rounded-[3px] text-right">
+                            <span class="text-[9px] font-bold text-slate-400 uppercase block leading-none">Jam</span>
+                            <span id="clockText" class="font-mono text-xs sm:text-sm font-extrabold text-amber-300 tabular-nums">15:34:23</span>
+                        </div>
+
+                        <div class="flex items-center gap-1.5 text-white">
+                            <span class="text-xs sm:text-sm font-bold tracking-tight">Scale 1 (Ayam)</span>
+                            <span class="font-mono text-xs sm:text-sm font-extrabold text-emerald-300">90%</span>
+                            <div class="flex items-center">
+                                <div class="w-6 h-3.5 border-[1.5px] border-white rounded-[2px] p-[1.5px] flex items-center">
+                                    <div class="w-[90%] h-full bg-white"></div>
+                                </div>
+                                <div class="w-[2px] h-1.5 bg-white rounded-r-[1px]"></div>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- 2. AREA LAYAR UTAMA BIRU CERAH (#58ADE8) -->
+                <main class="relative bg-scaleBlue w-full min-h-[260px] sm:min-h-[330px] md:min-h-[370px] flex flex-col items-center justify-between px-4 py-3 overflow-hidden">
+                    
+                    <!-- Drawer Panah Kecil Oranye di Sisi Kiri ('>') -->
+                    <button onclick="toggleHistoryDrawer()" title="Buka/Tutup Log Riwayat Timbang" class="absolute left-0 top-1/2 -translate-y-1/2 z-20 bg-scaleNavy/25 hover:bg-scaleNavy/45 py-5 px-1.5 rounded-r-lg transition group flex items-center">
+                        <svg id="drawerArrowIcon" class="w-5 h-5 text-scaleOrange drop-shadow font-bold transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="3.2" viewBox="0 0 24 24">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                    </button>
+
+                    <!-- Slide-out Drawer Riwayat Timbangan -->
+                    <div id="historyDrawer" class="absolute top-0 bottom-0 left-0 w-72 sm:w-80 bg-scaleNavy/95 backdrop-blur-md border-r-2 border-scaleOrange z-30 transform -translate-x-full transition-transform duration-250 flex flex-col shadow-2xl">
+                        <div class="px-3.5 py-2.5 bg-slate-900 border-b border-slate-700 flex items-center justify-between">
+                            <div>
+                                <h3 class="text-xs font-extrabold uppercase tracking-wider text-white">Log Timbang Batch</h3>
+                                <p class="text-[10px] text-sky-300">10 Container (Std 20 ± 0.16 kg)</p>
+                            </div>
+                            <button onclick="toggleHistoryDrawer()" class="px-2 py-1 rounded bg-scaleOrange text-white text-xs font-bold">✕ Tutup</button>
+                        </div>
+                        <div id="drawerList" class="flex-1 overflow-y-auto p-2.5 space-y-1.5 text-xs">
+                            <!-- Diisi via JS -->
+                        </div>
+                        <div class="p-2.5 bg-slate-900 border-t border-slate-700 flex justify-between items-center">
+                            <button onclick="undoLastRecord()" class="w-full py-1.5 rounded bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs transition">
+                                Batalkan Input Terakhir (Undo)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Label Atas Area Biru: 'Container ke : 10' + 'N.W. (kg)' + 'STABLE' -->
+                    <div class="w-full flex flex-wrap items-center justify-between gap-2 px-2 pt-1">
+                        <div class="bg-scaleNavy text-white px-3 py-1 rounded-[4px] border border-white/25 shadow-sm flex items-center gap-2">
+                            <svg class="w-4 h-4 text-scaleOrange shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <rect x="3" y="7" width="18" height="13" rx="2"></rect>
+                                <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                            </svg>
+                            <span class="text-xs sm:text-sm font-black tracking-wide uppercase">
+                                Container ke : <span id="activeContainerNumber" class="text-amber-300 font-mono text-sm sm:text-base">10</span>
+                            </span>
+                        </div>
+
+                        <span class="text-white/95 font-bold text-sm sm:text-base tracking-wide drop-shadow-sm">
+                            N.W. (kg)
+                        </span>
+
+                        <span id="liveStatusPill" class="px-2.5 py-1 rounded bg-scaleNavy/30 text-white font-mono text-[11px] font-bold">
+                            STABLE
+                        </span>
+                    </div>
+
+                    <!-- ANGKA BERAT RAKSASA BERWARNA PUTIH DI TENGAH ('20.16 kg') -->
+                    <div class="my-auto flex flex-col items-center justify-center px-6">
+                        <div class="flex items-baseline justify-center gap-2 sm:gap-4">
+                            <div id="mainWeightDisplay" class="font-sans font-extrabold text-white text-[74px] sm:text-[112px] md:text-[134px] leading-none tracking-tight tabular-nums drop-shadow-[0_3px_6px_rgba(23,40,58,0.18)]">
+                                20.16
+                            </div>
+                            <span class="font-sans font-extrabold text-white/90 text-2xl sm:text-4xl">kg</span>
+                        </div>
+
+                        <!-- Pill Standar Berat Container (20.00 ± 0.16 kg) & Indikator Toleransi -->
+                        <div class="mt-2 flex flex-wrap items-center justify-center gap-2">
+                            <span class="bg-scaleNavy/30 text-white font-mono text-[11px] sm:text-xs font-bold px-2.5 py-1 rounded-[4px]">
+                                Std: 20.00 ± 0.16 kg (19.84 – 20.16 kg)
+                            </span>
+                            <span id="toleranceBadge" class="bg-emerald-600 text-white text-[11px] sm:text-xs font-extrabold px-2.5 py-1 rounded-[4px] shadow-sm flex items-center gap-1.5">
+                                <span>✓</span>
+                                <span>DALAM TOLERANSI (+0.16 kg)</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Indikator Stabilitas / Scale Icons di Bagian Bawah Area Biru -->
+                    <div class="flex items-center justify-center gap-5 pb-0.5 text-white/90 text-xs font-mono font-bold">
+                        <div id="indZero" class="flex items-center gap-1 opacity-45 transition" title="Zero Indicator">
+                            <span class="px-1.5 py-0.5 rounded bg-scaleNavy/30 text-[10px]">►0◄</span>
+                            <span class="hidden sm:inline text-[10px]">ZERO</span>
+                        </div>
+                        <div id="indTare" class="flex items-center gap-1 opacity-45 transition" title="Tare Active Indicator">
+                            <span class="px-1.5 py-0.5 rounded bg-scaleNavy/30 text-[10px]">T</span>
+                            <span class="hidden sm:inline text-[10px]">TARE</span>
+                        </div>
+                        <div id="indStable" class="flex items-center gap-1 opacity-100 transition" title="Stable Weight Indicator">
+                            <span class="px-1.5 py-0.5 rounded bg-scaleNavy/40 text-[10px]">◄►</span>
+                            <span class="hidden sm:inline text-[10px]">STABLE</span>
+                        </div>
+                        <div id="indNet" class="flex items-center gap-1 opacity-100 transition" title="Net Weight Mode">
+                            <span class="px-1.5 py-0.5 rounded bg-scaleNavy/40 text-[10px]">NET</span>
+                        </div>
+                    </div>
+                </main>
+
+                <!-- 3. PANEL BAWAH GELAP (#17283A) BERSIH & PROPORSIONAL -->
+                <section class="bg-scaleNavy px-3 sm:px-5 pt-2.5 pb-3 border-t border-slate-700/80 flex flex-col gap-2.5">
+                    
+                    <!-- Baris Informasi Total Berat & Tare Weight -->
+                    <div class="flex flex-wrap items-baseline justify-between gap-2 px-1">
+                        <div class="flex items-baseline gap-2 flex-wrap">
+                            <span class="text-white text-xs sm:text-sm font-bold">Berat Total :</span>
+                            <span id="totalWeightText" class="font-sans text-2xl sm:text-3xl font-extrabold text-[#38BDF8] tabular-nums tracking-tight">
+                                201.1
+                            </span>
+                            <span id="totalCountText" class="text-base sm:text-xl font-bold text-[#38BDF8] tabular-nums">
+                                kg (10 Container)
+                            </span>
+                        </div>
+
+                        <div class="flex items-center gap-4 ml-auto">
+                            <div class="hidden md:flex items-center gap-1.5 text-xs text-slate-300 bg-slate-800/80 px-2.5 py-1 rounded border border-slate-700">
+                                <span class="text-slate-400">Item:</span>
+                                <strong id="footerSummaryItem" class="text-white">Boneless Paha</strong>
+                                <span class="text-slate-500">|</span>
+                                <strong id="footerSummaryKondisi" class="text-amber-300">Kuning</strong>
+                            </div>
+                            <div class="text-xs sm:text-sm font-bold">
+                                <span class="text-white">T.W. </span>
+                                <span id="tareWeightText" class="font-mono text-scaleOrange font-extrabold tabular-nums">0.00 kg</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Deretan 6 Tombol Fungsi Oranye (#F38221) -->
+                    <div class="flex items-center justify-center gap-1.5 sm:gap-2.5 flex-wrap">
+                        <!-- 1. Tombol Print (Membuka Pop-up Cetak BINCARD + Auto UID & QR) -->
+                        <button onclick="printReceipt()" title="Cetak Kartu Stok BINCARD + QR UID" class="hmi-orange-btn h-11 sm:h-12 px-3.5 sm:px-5 rounded-[3px] text-white flex flex-col items-center justify-center min-w-[60px] sm:min-w-[74px]">
+                            <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                                <rect x="6" y="14" width="12" height="8"></rect>
+                            </svg>
+                            <span class="text-[9px] font-bold uppercase mt-0.5 leading-none">Print</span>
+                        </button>
+
+                        <!-- 1B. Tombol Tally / Komplain Supplier -->
+                        <button onclick="openTallySheetModal()" title="Buka Form Inbound Tally Sheet & Catatan Komplain Supplier" class="hmi-orange-btn h-11 sm:h-12 px-3.5 sm:px-5 rounded-[3px] text-white flex flex-col items-center justify-center min-w-[60px] sm:min-w-[74px]">
+                            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                                <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path>
+                                <rect x="9" y="3" width="6" height="4" rx="1"></rect>
+                                <path d="M9 12h6M9 16h4"></path>
+                            </svg>
+                            <span class="text-[9px] font-bold uppercase mt-0.5 leading-none">Tally Sheet</span>
+                        </button>
+
+                        <!-- 2. Tombol N/G (Net / Gross) -->
+                        <button onclick="toggleNetGross()" title="Ganti Mode Net / Gross" class="hmi-orange-btn h-11 sm:h-12 px-3.5 sm:px-5 rounded-[3px] text-white flex flex-col items-center justify-center min-w-[60px] sm:min-w-[74px]">
+                            <span class="text-xs sm:text-sm font-extrabold leading-tight">N/G</span>
+                            <span id="ngModeSub" class="text-[9px] font-semibold opacity-90 leading-none mt-0.5">Net</span>
+                        </button>
+
+                        <!-- 3. Tombol Tare -->
+                        <button onclick="handleTare()" title="Potong Berat Wadah (Tare)" class="hmi-orange-btn h-11 sm:h-12 px-3.5 sm:px-5 rounded-[3px] text-white flex flex-col items-center justify-center min-w-[60px] sm:min-w-[74px]">
+                            <span class="text-xs sm:text-sm font-extrabold leading-tight">Tare</span>
+                            <span class="text-[9px] font-semibold opacity-90 leading-none mt-0.5">Wadah</span>
+                        </button>
+
+                        <!-- 4. Tombol Zero -->
+                        <button onclick="handleZero()" title="Nolkan Timbangan (Zero)" class="hmi-orange-btn h-11 sm:h-12 px-3.5 sm:px-5 rounded-[3px] text-white flex flex-col items-center justify-center min-w-[60px] sm:min-w-[74px]">
+                            <span class="text-xs sm:text-sm font-extrabold leading-tight">Zero</span>
+                            <span class="text-[9px] font-semibold opacity-90 leading-none mt-0.5">0.00</span>
+                        </button>
+
+                        <!-- 5. Tombol Unit -->
+                        <button onclick="showToast('Satuan terkunci pada Kilogram (kg)', 'info')" title="Satuan Timbangan" class="hmi-orange-btn h-11 sm:h-12 px-3.5 sm:px-5 rounded-[3px] text-white flex flex-col items-center justify-center min-w-[60px] sm:min-w-[74px]">
+                            <span class="text-xs sm:text-sm font-extrabold leading-tight">Unit</span>
+                            <span class="text-[9px] font-semibold opacity-90 leading-none mt-0.5">kg</span>
+                        </button>
+
+                        <!-- 6. Tombol Acc. -->
+                        <button onclick="recordAccumulate()" title="Catat & Akumulasi Container ke Berat Total" class="hmi-orange-btn h-11 sm:h-12 px-4 sm:px-6 rounded-[3px] text-white flex flex-col items-center justify-center min-w-[74px] sm:min-w-[92px] ring-2 ring-white/40">
+                            <span class="text-xs sm:text-sm font-black leading-tight tracking-wide">Acc.</span>
+                            <span id="accButtonSub" class="text-[9px] font-bold opacity-95 leading-none mt-0.5">+ Cont #10</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- 4. ANDROID SYSTEM NAVIGATION BAR HITAM DI PALING BAWAH LAYAR -->
+                <footer class="bg-black text-white/80 h-8 sm:h-9 px-4 sm:px-8 flex items-center justify-between border-t border-zinc-800">
+<!-- ... existing code ... -->
+                    <!-- Android Recent Apps Square -->
+                    <button onclick="toggleHistoryDrawer()" class="p-1.5 hover:text-white transition" title="Recent Weighing Logs">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+                        </svg>
+                    </button>
+
+                    <!-- Volume Up -->
+                    <button onclick="showToast('Volume Beep Timbangan: +', 'info')" class="p-1.5 hover:text-white transition" title="Volume Up">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                        </svg>
+                    </button>
+
+                    <!-- Soft Power Button -->
+                    <button onclick="showToast('Mode Standby Layar Terkunci (HMI Active)', 'warning')" class="p-1.5 hover:text-rose-400 transition" title="Power / Sleep">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
+                            <line x1="12" y1="2" x2="12" y2="12"></line>
+                        </svg>
+                    </button>
+                </footer>
+
+            </div>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- MODAL 1: PILIH SUPPLIER                                               -->
+        <!-- ===================================================================== -->
+        <div id="supplierModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+            <div class="bg-scaleNavy border-2 border-slate-600 rounded-2xl w-full max-w-md p-5 shadow-2xl text-white">
+                <div class="flex items-center justify-between border-b border-slate-700 pb-3 mb-4">
+                    <h3 class="text-base font-extrabold uppercase tracking-wide text-sky-300">Pilih Nama Supplier</h3>
+                    <button onclick="closeModal('supplierModal')" class="text-slate-400 hover:text-white font-bold text-lg">✕</button>
+                </div>
+                <div class="space-y-2">
+                    <button onclick="setSupplier('PT Sentra Daging Unggas')" class="w-full text-left px-4 py-3 rounded-xl bg-slate-800 hover:bg-scaleOrange border border-slate-600 font-bold text-sm transition flex items-center justify-between">
+                        <span>PT Sentra Daging Unggas</span>
+                        <span class="text-xs bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded">Utama</span>
+                    </button>
+                    <button onclick="setSupplier('PT Charoen Pokphand Jaya')" class="w-full text-left px-4 py-3 rounded-xl bg-slate-800 hover:bg-scaleOrange border border-slate-600 font-bold text-sm transition">
+                        PT Charoen Pokphand Jaya
+                    </button>
+                    <button onclick="setSupplier('PT Japfa Comfeed Indonesia')" class="w-full text-left px-4 py-3 rounded-xl bg-slate-800 hover:bg-scaleOrange border border-slate-600 font-bold text-sm transition">
+                        PT Japfa Comfeed Indonesia
+                    </button>
+                    <button onclick="setSupplier('CV Berkah Unggas Mandiri')" class="w-full text-left px-4 py-3 rounded-xl bg-slate-800 hover:bg-scaleOrange border border-slate-600 font-bold text-sm transition">
+                        CV Berkah Unggas Mandiri
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- MODAL 2: PILIH JENIS RAW MATERIAL AYAM                                -->
+        <!-- ===================================================================== -->
+        <div id="jenisModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+            <div class="bg-scaleNavy border-2 border-slate-600 rounded-2xl w-full max-w-md p-5 shadow-2xl text-white">
+                <div class="flex items-center justify-between border-b border-slate-700 pb-3 mb-4">
+                    <h3 class="text-base font-extrabold uppercase tracking-wide text-sky-300">Pilih Jenis Raw Material</h3>
+                    <button onclick="closeModal('jenisModal')" class="text-slate-400 hover:text-white font-bold text-lg">✕</button>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button onclick="setJenis('Boneless Paha')" class="px-4 py-3.5 rounded-xl bg-slate-800 hover:bg-scaleOrange border border-slate-600 font-extrabold text-sm transition text-left">Boneless Paha</button>
+                    <button onclick="setJenis('Boneless Dada')" class="px-4 py-3.5 rounded-xl bg-slate-800 hover:bg-scaleOrange border border-slate-600 font-extrabold text-sm transition text-left">Boneless Dada</button>
+                    <button onclick="setJenis('Whole Chicken')" class="px-4 py-3.5 rounded-xl bg-slate-800 hover:bg-scaleOrange border border-slate-600 font-extrabold text-sm transition text-left">Whole Chicken</button>
+                    <button onclick="setJenis('Sayap (Wing)')" class="px-4 py-3.5 rounded-xl bg-slate-800 hover:bg-scaleOrange border border-slate-600 font-extrabold text-sm transition text-left">Sayap (Wing)</button>
+                    <button onclick="setJenis('Kulit Ayam')" class="px-4 py-3.5 rounded-xl bg-slate-800 hover:bg-scaleOrange border border-slate-600 font-extrabold text-sm transition text-left">Kulit Ayam</button>
+                    <button onclick="setJenis('Ceker / Trim')" class="px-4 py-3.5 rounded-xl bg-slate-800 hover:bg-scaleOrange border border-slate-600 font-extrabold text-sm transition text-left">Ceker / Trim</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- MODAL 3: PILIH KONDISI QC                                             -->
+        <!-- ===================================================================== -->
+        <div id="kondisiModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+            <div class="bg-scaleNavy border-2 border-slate-600 rounded-2xl w-full max-w-md p-5 shadow-2xl text-white">
+                <div class="flex items-center justify-between border-b border-slate-700 pb-3 mb-4">
+                    <h3 class="text-base font-extrabold uppercase tracking-wide text-sky-300">Status Kondisi QC</h3>
+                    <button onclick="closeModal('kondisiModal')" class="text-slate-400 hover:text-white font-bold text-lg">✕</button>
+                </div>
+                <div class="space-y-2.5">
+                    <button onclick="setKondisi('Kuning', 'bg-yellow-300')" class="w-full px-4 py-3.5 rounded-xl bg-slate-800 hover:bg-amber-600 border border-amber-400/50 font-extrabold text-sm flex items-center justify-between transition">
+                        <span class="flex items-center gap-2.5"><span class="w-3.5 h-3.5 rounded-full bg-yellow-300"></span> Kuning (Prioritas Proses)</span>
+                        <span class="text-xs font-mono text-amber-300">DEFAULT</span>
+                    </button>
+                    <button onclick="setKondisi('Segar / OK', 'bg-emerald-400')" class="w-full px-4 py-3.5 rounded-xl bg-slate-800 hover:bg-emerald-600 border border-emerald-400/50 font-extrabold text-sm flex items-center justify-between transition">
+                        <span class="flex items-center gap-2.5"><span class="w-3.5 h-3.5 rounded-full bg-emerald-400"></span> Segar / OK (Lolos QC)</span>
+                    </button>
+                    <button onclick="setKondisi('Chilled (0-4°C)', 'bg-sky-400')" class="w-full px-4 py-3.5 rounded-xl bg-slate-800 hover:bg-sky-600 border border-sky-400/50 font-extrabold text-sm flex items-center justify-between transition">
+                        <span class="flex items-center gap-2.5"><span class="w-3.5 h-3.5 rounded-full bg-sky-400"></span> Chilled (0–4°C)</span>
+                    </button>
+                    <button onclick="setKondisi('Hold / Karantina', 'bg-rose-500')" class="w-full px-4 py-3.5 rounded-xl bg-slate-800 hover:bg-rose-600 border border-rose-400/50 font-extrabold text-sm flex items-center justify-between transition">
+                        <span class="flex items-center gap-2.5"><span class="w-3.5 h-3.5 rounded-full bg-rose-500"></span> Hold / Karantina QC</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- MODAL 4: INPUT BERAT MANUAL                                           -->
+        <!-- ===================================================================== -->
+        <div id="manualWeightModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+            <div class="bg-scaleNavy border-2 border-slate-600 rounded-2xl w-full max-w-sm p-5 shadow-2xl text-white">
+                <div class="flex items-center justify-between border-b border-slate-700 pb-3 mb-4">
+                    <h3 class="text-base font-extrabold uppercase tracking-wide text-sky-300">Simulasi Berat Load Cell</h3>
+                    <button onclick="closeModal('manualWeightModal')" class="text-slate-400 hover:text-white font-bold text-lg">✕</button>
+                </div>
+                <label class="block text-xs text-slate-300 mb-1.5 font-semibold">Masukkan Berat Container (kg):</label>
+                <input id="manualInputVal" type="number" step="0.01" value="20.16" class="w-full bg-slate-900 border-2 border-scaleBlue rounded-xl px-4 py-3 font-mono text-2xl font-extrabold text-white text-right mb-4 outline-none">
+                <button onclick="applyManualLoad()" class="w-full hmi-orange-btn py-3 rounded-xl font-extrabold text-sm uppercase tracking-wider">Terapkan ke Timbangan</button>
+            </div>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- MODAL 5: PREVIEW & CETAK BINCARD + AUTO UID & QR CODE                 -->
+        <!-- ===================================================================== -->
+        <div id="receiptModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+            <div class="bg-scaleNavy border-2 border-slate-600 rounded-2xl w-full max-w-3xl p-4 sm:p-6 shadow-2xl text-white my-auto">
+                <!-- Header Modal -->
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-3 mb-4">
+                    <div class="flex items-center gap-2.5">
+                        <span class="px-2.5 py-1 rounded-md bg-scaleOrange text-white font-extrabold text-[11px] uppercase tracking-wider">Cetak BINCARD</span>
+                        <div>
+                            <h3 class="text-sm sm:text-base font-extrabold tracking-wide text-white leading-tight">Kartu Stok Gudang & QR Traceability</h3>
+                            <p class="text-[11px] text-sky-300">UID otomatis dibuat sebagai acuan Scan QR saat pengambilan dari Warehouse</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="openWarehouseScanModal()" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-extrabold transition flex items-center gap-1.5">
+                            <span>📷</span>
+                            <span>Scan QR Pengambilan (<span id="printedLogCountBadge">0</span>)</span>
+                        </button>
+                        <button onclick="closeModal('receiptModal')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-bold">✕</button>
+                    </div>
+                </div>
+
+                <!-- Grid 2 Kolom: Kiri Form Edit Metadata & UID, Kanan Pratinjau Kertas BINCARD + QR -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+                    
+                    <!-- KOLOM KIRI (5 Kolom): Edit Lokasi Rak, Tanggal & Auto UID -->
+                    <div class="md:col-span-5 bg-slate-900/90 border border-slate-700 rounded-xl p-3.5 space-y-3 text-xs">
+                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300 border-b border-slate-800 pb-1.5">
+                            1. Identitas UID & Lokasi Rak
+                        </div>
+
+                        <!-- Auto-Generated UID Box -->
+                        <div class="bg-slate-950 border border-sky-500/40 rounded-lg p-2.5">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-[10px] font-bold text-sky-300 uppercase">Auto-Generated UID</span>
+                                <button type="button" onclick="regenerateBincardUid()" class="px-2 py-0.5 rounded bg-scaleOrange hover:bg-scaleOrangeHover text-white font-bold text-[10px] transition">
+                                    ↻ Generate UID Baru
+                                </button>
+                            </div>
+                            <div id="uidDisplayBox" class="font-mono text-xs sm:text-sm font-extrabold text-emerald-300 tracking-wider break-all">
+                                RM-20261214-R01-A8F4
+                            </div>
+                        </div>
+
+                        <!-- Input Lokasi Rak -->
+                        <div>
+                            <label for="bincardRakInput" class="block text-[11px] font-bold text-sky-300 uppercase mb-1">Lokasi Rak</label>
+                            <input id="bincardRakInput" type="text" value="R01" placeholder="Contoh: R01" oninput="updateBincardField('lokasiRak', this.value)" class="w-full bg-slate-800 border border-slate-600 focus:border-scaleOrange rounded-lg px-3 py-2 font-mono text-sm font-extrabold text-white uppercase outline-none">
+                            <div class="flex flex-wrap gap-1 mt-1.5">
+                                <button type="button" onclick="quickSetRak('R01')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 font-mono text-[10px] font-bold text-slate-200">R01</button>
+                                <button type="button" onclick="quickSetRak('R02')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 font-mono text-[10px] font-bold text-slate-200">R02</button>
+                                <button type="button" onclick="quickSetRak('R03')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 font-mono text-[10px] font-bold text-slate-200">R03</button>
+                                <button type="button" onclick="quickSetRak('CHILLER-A')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 font-mono text-[10px] font-bold text-slate-200">CHILLER-A</button>
+                                <button type="button" onclick="quickSetRak('FREEZER-1')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 font-mono text-[10px] font-bold text-slate-200">FREEZER-1</button>
+                            </div>
+                        </div>
+
+                        <!-- Input Incoming Date (Kalender Date Picker) -->
+                        <div>
+                            <label for="bincardIncomingDatePicker" class="block text-[11px] font-bold text-sky-300 uppercase mb-1">Incoming Date</label>
+                            <input id="bincardIncomingDatePicker" type="date" value="2026-12-14" onchange="updateBincardDateField('incomingDateISO', this.value)" class="w-full bg-slate-800 border border-slate-600 focus:border-scaleOrange rounded-lg px-3 py-2 font-mono text-xs font-bold text-white outline-none [color-scheme:dark]">
+                        </div>
+
+                        <!-- Input Expired Date (Kalender Date Picker + Pintasan Hari) -->
+                        <div>
+                            <label for="bincardExpiredDatePicker" class="block text-[11px] font-bold text-amber-300 uppercase mb-1">Expired Date</label>
+                            <input id="bincardExpiredDatePicker" type="date" value="2026-12-15" onchange="updateBincardDateField('expiredDateISO', this.value)" class="w-full bg-slate-800 border border-slate-600 focus:border-scaleOrange rounded-lg px-3 py-2 font-mono text-xs font-bold text-amber-300 outline-none [color-scheme:dark]">
+                            <div class="flex flex-wrap gap-1 mt-1.5">
+                                <button type="button" onclick="addDaysToExpired(1)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] font-bold text-amber-200">+1 Hari</button>
+                                <button type="button" onclick="addDaysToExpired(3)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] font-bold text-amber-200">+3 Hari</button>
+                                <button type="button" onclick="addDaysToExpired(7)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] font-bold text-amber-200">+7 Hari</button>
+                                <button type="button" onclick="addDaysToExpired(30)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] font-bold text-amber-200">+30 Hari</button>
+                            </div>
+                        </div>
+
+                        <!-- Input Satuan -->
+                        <div>
+                            <label for="bincardSatuanInput" class="block text-[11px] font-bold text-sky-300 uppercase mb-1">Satuan Kemasan</label>
+                            <input id="bincardSatuanInput" type="text" value="20kg" oninput="updateBincardField('satuan', this.value)" class="w-full bg-slate-800 border border-slate-600 focus:border-scaleOrange rounded-lg px-3 py-1.5 font-mono text-xs font-bold text-white outline-none">
+                        </div>
+                    </div>
+
+                    <!-- KOLOM KANAN (7 Kolom): PRATINJAU KARTU STOK BINCARD + QR CODE -->
+                    <div class="md:col-span-7 bg-slate-200 p-3.5 rounded-xl border border-slate-400 shadow-inner">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-600 mb-2 flex items-center justify-between">
+                            <span>Pratinjau Cetak Kartu Stok (BINCARD)</span>
+                            <span class="font-mono text-slate-700">Siap Scan Warehouse</span>
+                        </div>
+
+                        <!-- AREA CETAK BERSIH PUTIH-HITAM (@media print) -->
+                        <div id="bincardPrintableArea" class="bg-white text-black font-sans border-[1.5px] border-black shadow-sm">
+                            <!-- Header Atas BINCARD + QR Code & UID -->
+                            <div class="grid grid-cols-12 border-b-[1.5px] border-black">
+                                <div class="col-span-8 p-2.5 border-r-[1.5px] border-black flex flex-col justify-between">
+                                    <div>
+                                        <div class="text-lg sm:text-xl font-black tracking-wide text-black uppercase leading-none">BINCARD</div>
+                                        <div class="text-[10px] font-semibold text-slate-700 mt-1" id="bcScaleHeader">Scale 1 (Ayam) • 15:34:23</div>
+                                    </div>
+                                    <div class="mt-2 pt-1.5 border-t border-slate-400">
+                                        <div class="text-[9px] font-bold uppercase text-slate-600">UID TRACEABILITY:</div>
+                                        <div id="bcUidText" class="font-mono text-xs sm:text-[13px] font-black text-black tracking-wide break-all">RM-20261214-R01-A8F4</div>
+                                    </div>
+                                </div>
+                                <div class="col-span-4 p-2 flex flex-col items-center justify-center bg-white">
+                                    <div id="bincardQrCode" class="bg-white p-0.5"></div>
+                                    <span class="text-[8px] font-mono font-bold uppercase tracking-tighter text-black mt-1">SCAN OUTBOUND</span>
+                                </div>
+                            </div>
+
+                            <!-- Tabel Grid Kartu Stok BINCARD -->
+                            <table class="w-full border-collapse text-left text-xs sm:text-sm">
+                                <tbody>
+                                    <tr class="border-b border-black">
+                                        <td class="w-[40%] border-r border-black px-2.5 py-2 font-bold text-black uppercase">NAMA BARANG</td>
+                                        <td class="px-2.5 py-2 font-extrabold text-black" id="bcNamaBarang">Boneless Paha</td>
+                                    </tr>
+                                    <tr class="border-b border-black">
+                                        <td class="border-r border-black px-2.5 py-2 font-bold text-black uppercase">LOKASI RAK</td>
+                                        <td class="px-2.5 py-2 font-black text-black font-mono text-sm sm:text-base" id="bcLokasiRak">R01</td>
+                                    </tr>
+                                    <tr class="border-b border-black">
+                                        <td class="border-r border-black px-2.5 py-2 font-bold text-black uppercase">JUMLAH</td>
+                                        <td class="px-2.5 py-2 font-black text-black" id="bcJumlah">201.1kg (10 Container)</td>
+                                    </tr>
+                                    <tr class="border-b border-black">
+                                        <td class="border-r border-black px-2.5 py-2 font-bold text-black uppercase">SATUAN</td>
+                                        <td class="px-2.5 py-2 font-bold text-black" id="bcSatuan">20kg</td>
+                                    </tr>
+                                    <tr class="border-b border-black">
+                                        <td class="border-r border-black px-2.5 py-2 font-bold text-black uppercase">EXPIRED DATE</td>
+                                        <td class="px-2.5 py-2 font-black text-black font-mono" id="bcExpiredDate">15/12/2026</td>
+                                    </tr>
+                                    <tr class="border-b border-black">
+                                        <td class="border-r border-black px-2.5 py-2 font-bold text-black uppercase">SUPPLIER</td>
+                                        <td class="px-2.5 py-2 font-bold text-black" id="bcSupplier">PT Sentra Daging Unggas</td>
+                                    </tr>
+                                    <tr class="border-b border-black">
+                                        <td class="border-r border-black px-2.5 py-2 font-bold text-black uppercase">INCOMING DATE</td>
+                                        <td class="px-2.5 py-2 font-bold text-black font-mono" id="bcIncomingDate">14/12/2026</td>
+                                    </tr>
+                                    <tr class="border-b border-black">
+                                        <td class="border-r border-black px-2.5 py-2 font-bold text-black uppercase">STATUS STOK</td>
+                                        <td class="px-2.5 py-2 font-black text-black font-mono" id="bcStatusStok">IN STOCK / TERSEDIA</td>
+                                    </tr>
+                                    <tr class="bg-slate-100 text-[11px]">
+                                        <td class="border-r border-black px-2.5 py-1.5 font-bold text-black uppercase">KONDISI QC / JAM</td>
+                                        <td class="px-2.5 py-1.5 font-bold text-black" id="bcQcFooter">Kuning • 15:34:23 WIB</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tombol Aksi Modal Cetak -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-4 pt-3 border-t border-slate-700">
+                    <button onclick="closeModal('receiptModal')" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs transition">
+                        Kembali ke Timbangan
+                    </button>
+                    <button onclick="saveBincardOnly()" class="py-2.5 rounded-xl bg-sky-700 hover:bg-sky-600 text-white font-extrabold text-xs transition">
+                        Simpan UID ke Log Gudang
+                    </button>
+                    <button onclick="triggerThermalPrint()" class="hmi-orange-btn py-2.5 rounded-xl text-white font-extrabold text-xs flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                            <rect x="6" y="14" width="12" height="8"></rect>
+                        </svg>
+                        <span>Cetak BINCARD & Simpan UID</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- MODAL 6: SIMULASI SCAN QR PENGAMBILAN BARANG (WAREHOUSE OUTBOUND)     -->
+        <!-- ===================================================================== -->
+        <div id="warehouseScanModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+            <div class="bg-scaleNavy border-2 border-emerald-500/60 rounded-2xl w-full max-w-2xl p-4 sm:p-6 shadow-2xl text-white my-auto">
+                <div class="flex items-center justify-between border-b border-slate-700 pb-3 mb-4">
+                    <div class="flex items-center gap-2.5">
+                        <span class="px-2.5 py-1 rounded-md bg-emerald-600 text-white font-extrabold text-[11px] uppercase">Warehouse Outbound</span>
+                        <div>
+                            <h3 class="text-sm sm:text-base font-extrabold text-white">Scan QR Pengambilan Raw Material</h3>
+                            <p class="text-[11px] text-emerald-300">Pindai / pilih UID BINCARD untuk verifikasi barang keluar dari rak gudang</p>
+                        </div>
+                    </div>
+                    <button onclick="closeModal('warehouseScanModal')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-bold">✕</button>
+                </div>
+
+                <!-- Form Scanner Input (Handheld Barcode/QR Scanner) -->
+                <div class="bg-slate-900 border border-slate-700 rounded-xl p-3.5 mb-4 space-y-3 text-xs">
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                        <div class="sm:col-span-5">
+                            <label class="block text-[10px] font-bold text-sky-300 uppercase mb-1">Operator Pengambil</label>
+                            <input id="scanOperatorInput" type="text" value="Budi Santoso (Line Produksi 1)" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-xs font-bold text-white outline-none focus:border-emerald-400">
+                        </div>
+                        <div class="sm:col-span-7">
+                            <label class="block text-[10px] font-bold text-emerald-300 uppercase mb-1">Scan / Masukkan Kode UID BINCARD</label>
+                            <div class="flex gap-1.5">
+                                <input id="scanUidInput" type="text" placeholder="Contoh: RM-20261214-R01-A8F4" class="flex-1 bg-slate-950 border border-emerald-500/50 rounded-lg px-3 py-2 font-mono text-xs font-extrabold text-emerald-300 uppercase outline-none focus:border-emerald-400">
+                                <button onclick="processWarehouseQrScan()" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shrink-0 transition">
+                                    Scan & Ambil
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Daftar Log BINCARD Tercetak (Bisa diklik langsung untuk simulasi Scan QR) -->
+                <div class="mb-2 flex items-center justify-between">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Daftar BINCARD Tercetak (Klik "Simulasi Scan" untuk ambil barang)</span>
+                    <span id="warehouseSummaryStats" class="text-[11px] font-mono text-sky-300">0 Batch</span>
+                </div>
+
+                <div id="warehouseBatchList" class="max-h-64 overflow-y-auto space-y-2 pr-1">
+                    <!-- Diisi dinamis via JS -->
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-700 flex justify-end">
+                    <button onclick="closeModal('warehouseScanModal')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs transition">
+                        Tutup Scanner Warehouse
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- MODAL 7: FORM INBOUND TALLY SHEET & CATATAN KOMPLAIN SUPPLIER         -->
+        <!-- ===================================================================== -->
+        <div id="tallySheetModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-xs z-50 hidden items-center justify-center p-2 sm:p-4 overflow-y-auto">
+            <div class="bg-scaleNavy border-2 border-slate-600 rounded-2xl w-full max-w-6xl p-4 sm:p-6 shadow-2xl text-white my-auto">
+                <!-- Header Modal -->
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-3 mb-4">
+                    <div class="flex items-center gap-2.5">
+                        <span class="px-2.5 py-1 rounded-md bg-amber-500 text-slate-950 font-black text-[11px] uppercase tracking-wider">Inbound Tally Sheet</span>
+                        <div>
+                            <h3 class="text-sm sm:text-base font-extrabold text-white">Form Inbound Tally Sheet Raw Material & Catatan Komplain Supplier</h3>
+                            <p class="text-[11px] text-sky-300">Tersinkronisasi otomatis dengan hasil timbangan aktif & log container</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="printTallySheetDocument()" class="hmi-orange-btn px-3.5 py-1.5 rounded-lg text-white font-extrabold text-xs flex items-center gap-1.5">
+                            <span>🖨️</span>
+                            <span>Cetak Form Tally Sheet</span>
+                        </button>
+                        <button onclick="closeModal('tallySheetModal')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-bold">✕</button>
+                    </div>
+                </div>
+
+                <!-- Panel Kontrol Edit Cepat Sebelum Cetak -->
+                <div class="bg-slate-900/95 border border-slate-700 rounded-xl p-3.5 mb-4 grid grid-cols-1 lg:grid-cols-12 gap-3 text-xs">
+                    <!-- Metadata Waktu Bongkar & Urutan -->
+                    <div class="lg:col-span-5 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-bold text-sky-300 uppercase mb-1">No. Urutan Tally</label>
+                            <input id="tsUrutanInput" type="text" value="TLY-20261214-01" oninput="syncTallySheetPreview()" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2.5 py-1.5 font-mono text-xs font-bold text-white outline-none focus:border-scaleOrange">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-sky-300 uppercase mb-1">Jam Datang</label>
+                            <input id="tsJamDatangInput" type="text" value="15:05:00" oninput="syncTallySheetPreview()" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2.5 py-1.5 font-mono text-xs font-bold text-white outline-none focus:border-scaleOrange">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-sky-300 uppercase mb-1">Start Bongkar</label>
+                            <input id="tsStartBongkarInput" type="text" value="15:18:00" oninput="syncTallySheetPreview()" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2.5 py-1.5 font-mono text-xs font-bold text-white outline-none focus:border-scaleOrange">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-sky-300 uppercase mb-1">Total Pallet / Reject</label>
+                            <div class="flex gap-1">
+                                <input id="tsTotalPalletInput" type="text" value="1 Pallet" oninput="syncTallySheetPreview()" class="w-1/2 bg-slate-800 border border-slate-600 rounded-lg px-2 py-1.5 text-xs font-bold text-white outline-none">
+                                <input id="tsTotalRejectInput" type="text" value="0 kg" oninput="syncTallySheetPreview()" class="w-1/2 bg-slate-800 border border-slate-600 rounded-lg px-2 py-1.5 text-xs font-bold text-rose-300 outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Input Catatan Komplain Supplier + Template Komplain Cepat -->
+                    <div class="lg:col-span-7 flex flex-col justify-between">
+                        <div>
+                            <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
+                                <label class="text-[10px] font-extrabold text-amber-300 uppercase">Catatan Komplain ke Supplier (Tercetak di Kolom CATATAN)</label>
+                                <div class="flex flex-wrap gap-1">
+                                    <button type="button" onclick="appendComplaintTemplate('Ditemukan indikasi warna daging menguning (Kondisi: Kuning) pada batch kedatangan.')" class="px-2 py-0.5 rounded bg-amber-600/30 hover:bg-amber-600/50 border border-amber-400/50 text-[10px] font-bold text-amber-200">+ Warna Kuning</button>
+                                    <button type="button" onclick="appendComplaintTemplate('Selisih timbangan beberapa krat di luar toleransi standar 20.00 ± 0.16 kg.')" class="px-2 py-0.5 rounded bg-rose-600/30 hover:bg-rose-600/50 border border-rose-400/50 text-[10px] font-bold text-rose-200">+ Selisih Berat</button>
+                                    <button type="button" onclick="appendComplaintTemplate('Suhu kedatangan ayam chill di atas standar (> 4°C), harap perbaiki rantai dingin armada.')" class="px-2 py-0.5 rounded bg-sky-600/30 hover:bg-sky-600/50 border border-sky-400/50 text-[10px] font-bold text-sky-200">+ Suhu >4°C</button>
+                                    <button type="button" onclick="clearComplaintNote()" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] font-bold text-slate-300">Reset</button>
+                                </div>
+                            </div>
+                            <textarea id="tsCatatanInput" rows="2" oninput="syncTallySheetPreview()" class="w-full bg-slate-950 border border-amber-400/50 rounded-lg px-3 py-1.5 text-xs font-semibold text-white outline-none focus:border-amber-400">KOMPLAIN SUPPLIER: Ditemukan 10 krat (201.1 kg) Boneless Paha dengan kondisi warna KUNING pada batch pengiriman PT Sentra Daging Unggas. Mohon evaluasi proses chilling & penanganan sebelum kirim.</textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================================================= -->
+                <!-- AREA FORMULIR FISIK SESUAI REFERENSI GAMBAR (SIAP CETAK)      -->
+                <!-- ============================================================= -->
+                <div class="bg-slate-200 p-2 sm:p-4 rounded-xl border border-slate-400 overflow-x-auto">
+                    <div id="tallyPrintableArea" class="min-w-[820px] bg-white text-black font-sans border-2 border-black p-3 sm:p-4 shadow-md">
+                        
+                        <!-- BARIS HEADER ATAS (LOGO PT PESTA PORA ABADI + JUDUL FORM + TABEL META KANAN) -->
+                        <div class="grid grid-cols-12 border-2 border-black">
+                            <!-- Kiri: Logo Box -->
+                            <div class="col-span-2 border-r-2 border-black p-2 flex items-center justify-center">
+                                <div class="border-2 border-[#991B1B] px-2.5 py-1.5 text-center leading-tight">
+                                    <div class="text-[9px] font-bold text-[#991B1B] text-left -mb-1">PT</div>
+                                    <div class="text-sm font-black tracking-wider text-[#991B1B]">PESTA</div>
+                                    <div class="text-sm font-black tracking-wider text-[#991B1B]">PORA</div>
+                                    <div class="text-sm font-black tracking-wider text-[#991B1B]">ABADI</div>
+                                </div>
+                            </div>
+
+                            <!-- Tengah: Judul Form -->
+                            <div class="col-span-5 border-r-2 border-black p-2 flex flex-col items-center justify-center text-center">
+                                <div class="text-base sm:text-lg font-black tracking-wide uppercase leading-snug">FORM</div>
+                                <div class="text-base sm:text-lg font-black tracking-wide uppercase leading-snug">INBOUND TALLY SHEET</div>
+                                <div class="text-base sm:text-lg font-black tracking-wide uppercase leading-snug">RAW MATERIAL</div>
+                            </div>
+
+                            <!-- Kanan: Metadata Departemen / Factory -->
+                            <div class="col-span-5 text-xs">
+                                <table class="w-full h-full border-collapse">
+                                    <tbody>
+                                        <tr class="border-b border-black">
+                                            <td class="w-[46%] border-r border-black px-2 py-1 font-bold uppercase">DEPARTEMEN</td>
+                                            <td class="px-2 py-1 font-extrabold">: RAW MATERIAL</td>
+                                        </tr>
+                                        <tr class="border-b border-black">
+                                            <td class="border-r border-black px-2 py-1 font-bold uppercase">NO. URUTAN TALLY</td>
+                                            <td class="px-2 py-1 font-mono font-extrabold" id="tsDocUrutan">: TLY-20261214-01</td>
+                                        </tr>
+                                        <tr class="border-b border-black">
+                                            <td class="border-r border-black px-2 py-1 font-bold uppercase">TANGGAL BERLAKU</td>
+                                            <td class="px-2 py-1 font-extrabold">: 2026</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="border-r border-black px-2 py-1 font-bold uppercase">FACTORY</td>
+                                            <td class="px-2 py-1 font-extrabold">: CP3-MAJALENGKA</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- BARIS INFORMASI SUPPLIER, JAM BONGKAR & KOTAK "AYAM CHILL" -->
+                        <div class="grid grid-cols-12 items-end py-2.5 px-1">
+                            <div class="col-span-7 text-xs space-y-1 font-bold">
+                                <div class="grid grid-cols-12">
+                                    <span class="col-span-4 uppercase">NAMA SUPPLIER</span>
+                                    <span class="col-span-8 font-black" id="tsDocSupplier">: PT Sentra Daging Unggas</span>
+                                </div>
+                                <div class="grid grid-cols-12">
+                                    <span class="col-span-4 uppercase">JAM DATANG</span>
+                                    <span class="col-span-8 font-mono font-extrabold" id="tsDocJamDatang">: 15:05:00</span>
+                                </div>
+                                <div class="grid grid-cols-12">
+                                    <span class="col-span-4 uppercase">START BONGKAR</span>
+                                    <span class="col-span-8 font-mono font-extrabold" id="tsDocStartBongkar">: 15:18:00</span>
+                                </div>
+                                <div class="grid grid-cols-12">
+                                    <span class="col-span-4 uppercase">SELESAI BONGKAR</span>
+                                    <span class="col-span-8 font-mono font-extrabold" id="tsDocSelesaiBongkar">: 15:34:23</span>
+                                </div>
+                            </div>
+
+                            <div class="col-span-5 flex justify-end">
+                                <div class="border-2 border-black px-6 py-1.5 text-xl sm:text-2xl font-black tracking-wider uppercase bg-white">
+                                    AYAM CHILL
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- TABEL UTAMA TALLY SHEET (JUMLAH KRAT BIRU 20 KG + FRESH + KUNING + TOTAL IN) -->
+                        <table class="w-full border-collapse border-2 border-black text-xs text-center">
+                            <thead>
+                                <tr class="bg-[#E5DEC9] border-b-2 border-black font-black uppercase">
+                                    <th class="w-[17%] border-r-2 border-black py-1.5 px-2">NAMA BARANG</th>
+                                    <th colspan="8" class="border-r-2 border-black py-1.5 px-2">JUMLAH KRAT BIRU 20 KG</th>
+                                    <th class="w-[9%] border-r border-black py-1.5 px-1">FRESH</th>
+                                    <th class="w-[9%] border-r border-black py-1.5 px-1 bg-[#EAB308] text-black">KUNING</th>
+                                    <th class="w-[11%] py-1.5 px-1">TOTAL IN</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tsMainTableBody">
+                                <!-- Diisi otomatis via JS berdasarkan data timbangan aktif -->
+                            </tbody>
+                        </table>
+
+                        <!-- TABEL RINGKASAN TENGAH (TOTAL PALLET, TOTAL ITEM, TOTAL QTY RELEASE, TOTAL REJECT) -->
+                        <div class="grid grid-cols-12">
+                            <div class="col-span-2"></div>
+                            <div class="col-span-7">
+                                <table class="w-full border-collapse border-x-2 border-b-2 border-black text-xs text-center">
+                                    <thead>
+                                        <tr class="bg-[#E5DEC9] border-b border-black font-black uppercase text-[11px]">
+                                            <th class="w-1/4 border-r border-black py-1 px-1">TOTAL PALLET</th>
+                                            <th class="w-1/4 border-r border-black py-1 px-1">TOTAL ITEM</th>
+                                            <th class="w-1/4 border-r border-black py-1 px-1">TOTAL QTY RELEASE</th>
+                                            <th class="w-1/4 py-1 px-1">TOTAL REJECT</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr class="font-extrabold text-xs h-8">
+                                            <td class="border-r border-black px-1" id="tsDocTotalPallet">1 Pallet</td>
+                                            <td class="border-r border-black px-1" id="tsDocTotalItem">1 Item (10 Krat)</td>
+                                            <td class="border-r border-black px-1 font-mono" id="tsDocTotalRelease">201.1 kg</td>
+                                            <td class="px-1 font-mono text-rose-700" id="tsDocTotalReject">0 kg</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="col-span-3"></div>
+                        </div>
+
+                        <!-- TABEL BAWAH: CATATAN KOMPLAIN SUPPLIER & TANDA TANGAN 3 PIHAK -->
+                        <table class="w-full border-collapse border-2 border-black text-xs mt-3">
+                            <thead>
+                                <tr class="bg-[#E5DEC9] border-b border-black font-black uppercase text-center">
+                                    <th class="w-[46%] border-r border-black py-1 px-2">CATATAN</th>
+                                    <th class="w-[18%] border-r border-black py-1 px-1">DRIVER / SUPPLIER</th>
+                                    <th class="w-[18%] border-r border-black py-1 px-1">KOORDINATOR</th>
+                                    <th class="w-[18%] py-1 px-1">WAREHOUSE SPV</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="h-20 align-top">
+                                    <td class="border-r border-black p-2 text-left font-bold text-[11px] leading-snug" id="tsDocCatatanCell">
+                                        KOMPLAIN SUPPLIER: Ditemukan 10 krat (201.1 kg) Boneless Paha dengan kondisi warna KUNING pada batch pengiriman PT Sentra Daging Unggas. Mohon evaluasi proses chilling & penanganan sebelum kirim.
+                                    </td>
+                                    <td class="border-r border-black p-1.5 text-center align-bottom text-[10px] text-slate-600">
+                                        ( ......................... )
+                                    </td>
+                                    <td class="border-r border-black p-1.5 text-center align-bottom text-[10px] text-slate-600">
+                                        ( ......................... )
+                                    </td>
+                                    <td class="p-1.5 text-center align-bottom text-[10px] text-slate-600">
+                                        ( ......................... )
+                                    </td>
+                                </tr>
+                                <tr class="border-t border-black text-[11px] font-bold">
+                                    <td class="border-r border-black px-2 py-1 text-[10px] text-slate-700" id="tsDocFooterMeta">
+                                        Doc: INB-RM-2026 • Ref UID: RM-20261214-R01
+                                    </td>
+                                    <td class="border-r border-black px-2 py-1" id="tsDocTglDriver">Tgl. : 14/12/2026</td>
+                                    <td class="border-r border-black px-2 py-1" id="tsDocTglKoord">Tgl. : 14/12/2026</td>
+                                    <td class="px-2 py-1" id="tsDocTglSpv">Tgl. : 14/12/2026</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tombol Aksi Modal Tally Sheet -->
+                <div class="flex flex-wrap items-center justify-end gap-2.5 mt-4 pt-3 border-t border-slate-700">
+                    <button onclick="closeModal('tallySheetModal')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs transition">
+                        Tutup Form Tally Sheet
+                    </button>
+                    <button onclick="printTallySheetDocument()" class="hmi-orange-btn px-5 py-2.5 rounded-xl text-white font-extrabold text-xs flex items-center gap-2">
+                        <span>🖨️</span>
+                        <span>Cetak Form Tally Sheet & Bukti Komplain Supplier</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notification Container -->
+        <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+        <script>
+            // =====================================================================
+            // STATE UTAMA TIMBANGAN & LOG BINCARD UID
+            // =====================================================================
+            const STD_CONTAINER_WEIGHT = 20.00;
+            const TOLERANCE_KG = 0.16;
+
+            const scaleState = {
+                supplier: 'PT Sentra Daging Unggas',
+                jenis: 'Boneless Paha',
+                kondisi: 'Kuning',
+                kondisiDotClass: 'bg-yellow-300',
+                lokasiRak: 'R01',
+                satuan: '20kg',
+                incomingDateISO: '2026-12-14',
+                expiredDateISO: '2026-12-15',
+                activeBincardUid: '',
+                currentWeight: 20.16,
+                activeContainerNo: 10,
+                totalWeight: 201.10,
+                batchCount: 10,
+                tareWeight: 0.00,
+                netMode: true,
+                secondsOfDay: (15 * 3600) + (34 * 60) + 23,
+                drawerOpen: false,
+                logs: [
+                    { no: 10, time: '15:34:23', jenis: 'Boneless Paha', kondisi: 'Kuning', weight: 20.16, isCurrent: true },
+                    { no: 9,  time: '15:32:50', jenis: 'Boneless Paha', kondisi: 'Kuning', weight: 20.08 },
+                    { no: 8,  time: '15:31:14', jenis: 'Boneless Paha', kondisi: 'Kuning', weight: 19.95 },
+                    { no: 7,  time: '15:29:42', jenis: 'Boneless Paha', kondisi: 'Kuning', weight: 20.14 },
+                    { no: 6,  time: '15:28:09', jenis: 'Boneless Paha', kondisi: 'Kuning', weight: 20.11 },
+                    { no: 5,  time: '15:26:33', jenis: 'Boneless Paha', kondisi: 'Kuning', weight: 19.92 },
+                    { no: 4,  time: '15:24:58', jenis: 'Boneless Paha', kondisi: 'Kuning', weight: 20.15 },
+                    { no: 3,  time: '15:23:19', jenis: 'Boneless Paha', kondisi: 'Kuning', weight: 20.16 },
+                    { no: 2,  time: '15:21:45', jenis: 'Boneless Paha', kondisi: 'Kuning', weight: 20.15 },
+                    { no: 1,  time: '15:20:10', jenis: 'Boneless Paha', kondisi: 'Kuning', weight: 20.28 }
+                ],
+                printedBincards: []
+            };
+
+            // =====================================================================
+            // HELPER FORMAT TANGGAL & AUTO-GENERATE UID
+            // =====================================================================
+            function formatClock(totalSeconds) {
+                const h = Math.floor(totalSeconds / 3600) % 24;
+                const m = Math.floor((totalSeconds % 3600) / 60);
+                const s = totalSeconds % 60;
+                return [h, m, s].map(n => String(n).padStart(2, '0')).join(':');
+            }
+
+            function formatIsoToDisplay(isoStr) {
+                if (!isoStr || !isoStr.includes('-')) return isoStr || '-';
+                const [y, m, d] = isoStr.split('-');
+                return `${d}/${m}/${y}`;
+            }
+
+            function generateUniqueUid() {
+                const dateCompact = (scaleState.incomingDateISO || '2026-12-14').replace(/-/g, '');
+                const rakClean = (scaleState.lokasiRak || 'R01').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '') || 'R01';
+                const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+                let suffix = '';
+                for (let i = 0; i < 4; i++) {
+                    suffix += chars.charAt(Math.floor(Math.random() * chars.length));
+                }
+                return `RM-${dateCompact}-${rakClean}-${suffix}`;
+            }
+
+            setInterval(() => {
+                scaleState.secondsOfDay++;
+                document.getElementById('clockText').textContent = formatClock(scaleState.secondsOfDay);
+            }, 1000);
+
+            // =====================================================================
+            // PEMBARUAN TAMPILAN LAYAR HMI
+            // =====================================================================
+            function updateScreen() {
+                document.getElementById('mainWeightDisplay').textContent = scaleState.currentWeight.toFixed(2);
+                document.getElementById('activeContainerNumber').textContent = scaleState.activeContainerNo;
+                document.getElementById('accButtonSub').textContent = `+ Cont #${scaleState.activeContainerNo}`;
+                
+                const tolBadge = document.getElementById('toleranceBadge');
+                const diff = parseFloat((scaleState.currentWeight - STD_CONTAINER_WEIGHT).toFixed(2));
+                const diffStr = diff >= 0 ? `+${diff.toFixed(2)} kg` : `${diff.toFixed(2)} kg`;
+                const minAllowed = parseFloat((STD_CONTAINER_WEIGHT - TOLERANCE_KG).toFixed(2));
+                const maxAllowed = parseFloat((STD_CONTAINER_WEIGHT + TOLERANCE_KG).toFixed(2));
+
+                if (scaleState.currentWeight === 0) {
+                    tolBadge.className = 'bg-slate-800/80 text-slate-200 text-[11px] sm:text-xs font-bold px-2.5 py-1 rounded-[4px] flex items-center gap-1.5';
+                    tolBadge.innerHTML = `<span>•</span><span>MENUNGGU CONTAINER #${scaleState.activeContainerNo}</span>`;
+                } else if (scaleState.currentWeight >= minAllowed && scaleState.currentWeight <= maxAllowed) {
+                    tolBadge.className = 'bg-emerald-600 text-white text-[11px] sm:text-xs font-extrabold px-2.5 py-1 rounded-[4px] shadow-sm flex items-center gap-1.5';
+                    tolBadge.innerHTML = `<span>✓</span><span>DALAM TOLERANSI (${diffStr})</span>`;
+                } else {
+                    tolBadge.className = 'bg-amber-600 text-white text-[11px] sm:text-xs font-extrabold px-2.5 py-1 rounded-[4px] shadow-sm flex items-center gap-1.5';
+                    tolBadge.innerHTML = `<span>⚠</span><span>DI LUAR TOLERANSI (${diffStr})</span>`;
+                }
+
+                const formattedTotal = Math.abs((scaleState.totalWeight * 10) - Math.round(scaleState.totalWeight * 10)) < 0.001
+                    ? scaleState.totalWeight.toFixed(1)
+                    : scaleState.totalWeight.toFixed(2);
+
+                document.getElementById('totalWeightText').textContent = formattedTotal;
+                document.getElementById('totalCountText').textContent = `kg (${scaleState.batchCount} Container)`;
+                document.getElementById('tareWeightText').textContent = `${scaleState.tareWeight.toFixed(2)} kg`;
+
+                const indZero = document.getElementById('indZero');
+                const indTare = document.getElementById('indTare');
+                indZero.style.opacity = scaleState.currentWeight === 0 ? '1' : '0.4';
+                indTare.style.opacity = scaleState.tareWeight > 0 ? '1' : '0.4';
+
+                const badgeEl = document.getElementById('printedLogCountBadge');
+                if (badgeEl) badgeEl.textContent = scaleState.printedBincards.length;
+
+                renderDrawerLogs();
+            }
+
+            // =====================================================================
+            // FUNGSI TOMBOL ORANYE TIMBANGAN (ACC, TARE, ZERO, N/G, PRINT)
+            // =====================================================================
+            function recordAccumulate() {
+                if (scaleState.currentWeight <= 0) {
+                    showToast('Berat 0.00 kg! Letakkan container ayam di timbangan sebelum Acc.', 'warning');
+                    return;
+                }
+
+                const recordedNo = scaleState.activeContainerNo;
+                const existingIdx = scaleState.logs.findIndex(item => item.no === recordedNo && item.isCurrent);
+                if (existingIdx !== -1) {
+                    const oldW = scaleState.logs[existingIdx].weight;
+                    scaleState.totalWeight = parseFloat((scaleState.totalWeight - oldW + scaleState.currentWeight).toFixed(2));
+                    scaleState.logs[existingIdx] = {
+                        no: recordedNo,
+                        time: formatClock(scaleState.secondsOfDay),
+                        jenis: scaleState.jenis,
+                        kondisi: scaleState.kondisi,
+                        weight: scaleState.currentWeight,
+                        isCurrent: false
+                    };
+                } else {
+                    scaleState.totalWeight = parseFloat((scaleState.totalWeight + scaleState.currentWeight).toFixed(2));
+                    scaleState.batchCount += 1;
+                    scaleState.logs.unshift({
+                        no: recordedNo,
+                        time: formatClock(scaleState.secondsOfDay),
+                        jenis: scaleState.jenis,
+                        kondisi: scaleState.kondisi,
+                        weight: scaleState.currentWeight,
+                        isCurrent: false
+                    });
+                }
+
+                scaleState.activeContainerNo = recordedNo + 1;
+                updateScreen();
+                showToast(`Container #${recordedNo} (${scaleState.currentWeight.toFixed(2)} kg) dicatat → Siap Container #${scaleState.activeContainerNo}`, 'success');
+            }
+
+            function toggleNetGross() {
+                scaleState.netMode = !scaleState.netMode;
+                document.getElementById('ngModeSub').textContent = scaleState.netMode ? 'Net' : 'Gross';
+                document.getElementById('indNet').style.opacity = scaleState.netMode ? '1' : '0.4';
+                showToast(`Mode penimbangan: ${scaleState.netMode ? 'NET WEIGHT' : 'GROSS WEIGHT'}`, 'info');
+            }
+
+            function handleZero() {
+                scaleState.tareWeight = 0.00;
+                simulateLoad(0.00);
+                showToast('Timbangan di-ZERO (0.00 kg)', 'info');
+            }
+
+            function handleTare() {
+                if (scaleState.currentWeight > 0) {
+                    scaleState.tareWeight = parseFloat((scaleState.tareWeight + scaleState.currentWeight).toFixed(2));
+                    simulateLoad(0.00);
+                    showToast(`TARE aktif: Potongan wadah ${scaleState.tareWeight.toFixed(2)} kg`, 'info');
+                } else {
+                    showToast('Letakkan keranjang kosong terlebih dahulu untuk Tare.', 'warning');
+                }
+            }
+
+            function undoLastRecord() {
+                if (scaleState.logs.length === 0) {
+                    showToast('Tidak ada catatan container untuk dibatalkan.', 'warning');
+                    return;
+                }
+                const last = scaleState.logs.shift();
+                scaleState.totalWeight = Math.max(0, parseFloat((scaleState.totalWeight - last.weight).toFixed(2)));
+                scaleState.batchCount = Math.max(0, scaleState.batchCount - 1);
+                scaleState.activeContainerNo = last.no;
+                updateScreen();
+                showToast(`Dibatalkan: Container #${last.no} (-${last.weight.toFixed(2)} kg)`, 'warning');
+            }
+
+            // =====================================================================
+            // LOGIKA BINCARD, AUTO-GENERATE UID, QR CODE & WAREHOUSE OUTBOUND SCAN
+            // =====================================================================
+            function renderQrCode(uid, totalStr, expDisplay) {
+                const qrContainer = document.getElementById('bincardQrCode');
+                qrContainer.innerHTML = '';
+
+                const qrPayload = JSON.stringify({
+                    uid: uid,
+                    item: scaleState.jenis,
+                    rak: scaleState.lokasiRak,
+                    qty: `${totalStr}kg`,
+                    exp: expDisplay
+                });
+
+                if (typeof QRCode !== 'undefined') {
+                    new QRCode(qrContainer, {
+                        text: qrPayload,
+                        width: 82,
+                        height: 82,
+                        colorDark: '#000000',
+                        colorLight: '#ffffff',
+                        correctLevel: QRCode.CorrectLevel.M
+                    });
+                } else {
+                    qrContainer.innerHTML = `<div class="w-20 h-20 border border-black flex items-center justify-center text-[9px] font-mono text-center p-1">${uid}</div>`;
+                }
+            }
+
+            function renderBincardPreview() {
+                const totalStr = document.getElementById('totalWeightText').textContent;
+                const currentClock = formatClock(scaleState.secondsOfDay);
+                const incDisplay = formatIsoToDisplay(scaleState.incomingDateISO);
+                const expDisplay = formatIsoToDisplay(scaleState.expiredDateISO);
+
+                if (!scaleState.activeBincardUid) {
+                    scaleState.activeBincardUid = generateUniqueUid();
+                }
+
+                document.getElementById('uidDisplayBox').textContent = scaleState.activeBincardUid;
+                document.getElementById('bincardRakInput').value = scaleState.lokasiRak;
+                document.getElementById('bincardSatuanInput').value = scaleState.satuan;
+                document.getElementById('bincardIncomingDatePicker').value = scaleState.incomingDateISO;
+                document.getElementById('bincardExpiredDatePicker').value = scaleState.expiredDateISO;
+
+                document.getElementById('bcScaleHeader').textContent = `Scale 1 (Ayam) • ${currentClock}`;
+                document.getElementById('bcUidText').textContent = scaleState.activeBincardUid;
+                document.getElementById('bcNamaBarang').textContent = scaleState.jenis;
+                document.getElementById('bcLokasiRak').textContent = scaleState.lokasiRak;
+                document.getElementById('bcJumlah').textContent = `${totalStr}kg (${scaleState.batchCount} Container)`;
+                document.getElementById('bcSatuan').textContent = scaleState.satuan;
+                document.getElementById('bcExpiredDate').textContent = expDisplay;
+                document.getElementById('bcSupplier').textContent = scaleState.supplier;
+                document.getElementById('bcIncomingDate').textContent = incDisplay;
+                document.getElementById('bcStatusStok').textContent = 'IN STOCK / TERSEDIA';
+                document.getElementById('bcQcFooter').textContent = `${scaleState.kondisi} • ${currentClock} WIB`;
+
+                renderQrCode(scaleState.activeBincardUid, totalStr, expDisplay);
+            }
+
+            function regenerateBincardUid() {
+                scaleState.activeBincardUid = generateUniqueUid();
+                renderBincardPreview();
+                showToast(`UID Baru dibuat: ${scaleState.activeBincardUid}`, 'info');
+            }
+
+            function updateBincardField(field, value) {
+                scaleState[field] = value.trim() || (field === 'lokasiRak' ? 'R01' : '20kg');
+                if (field === 'lokasiRak') {
+                    // Perbarui kode rak di dalam UID agar konsisten dengan lokasi rak terbaru
+                    const parts = scaleState.activeBincardUid.split('-');
+                    if (parts.length === 4) {
+                        const rakClean = scaleState.lokasiRak.toUpperCase().replace(/[^A-Z0-9-]/g, '') || 'R01';
+                        scaleState.activeBincardUid = `${parts[0]}-${parts[1]}-${rakClean}-${parts[3]}`;
+                    }
+                }
+                renderBincardPreview();
+            }
+
+            function quickSetRak(rakCode) {
+                scaleState.lokasiRak = rakCode;
+                const parts = scaleState.activeBincardUid.split('-');
+                if (parts.length === 4) {
+                    scaleState.activeBincardUid = `${parts[0]}-${parts[1]}-${rakCode}-${parts[3]}`;
+                }
+                renderBincardPreview();
+            }
+
+            function updateBincardDateField(field, isoVal) {
+                if (!isoVal) return;
+                scaleState[field] = isoVal;
+                if (field === 'incomingDateISO') {
+                    const parts = scaleState.activeBincardUid.split('-');
+                    if (parts.length === 4) {
+                        scaleState.activeBincardUid = `${parts[0]}-${isoVal.replace(/-/g, '')}-${parts[2]}-${parts[3]}`;
+                    }
+                }
+                renderBincardPreview();
+            }
+
+            function addDaysToExpired(days) {
+                const baseIso = scaleState.incomingDateISO || '2026-12-14';
+                const [y, m, d] = baseIso.split('-').map(Number);
+                const dt = new Date(y, m - 1, d);
+                dt.setDate(dt.getDate() + days);
+                const newIso = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+                scaleState.expiredDateISO = newIso;
+                renderBincardPreview();
+            }
+
+            function recordPrintedBincardToLog() {
+                const totalStr = document.getElementById('totalWeightText').textContent;
+                const uid = scaleState.activeBincardUid;
+                const existing = scaleState.printedBincards.find(b => b.uid === uid);
+                if (!existing) {
+                    scaleState.printedBincards.unshift({
+                        uid: uid,
+                        namaBarang: scaleState.jenis,
+                        lokasiRak: scaleState.lokasiRak,
+                        jumlah: `${totalStr} kg (${scaleState.batchCount} Container)`,
+                        satuan: scaleState.satuan,
+                        expiredDate: formatIsoToDisplay(scaleState.expiredDateISO),
+                        incomingDate: formatIsoToDisplay(scaleState.incomingDateISO),
+                        supplier: scaleState.supplier,
+                        kondisi: scaleState.kondisi,
+                        printedAt: formatClock(scaleState.secondsOfDay),
+                        status: 'IN_STOCK',
+                        takenAt: null,
+                        takenBy: null
+                    });
+                    updateScreen();
+                }
+            }
+
+            function saveBincardOnly() {
+                recordPrintedBincardToLog();
+                showToast(`UID ${scaleState.activeBincardUid} tersimpan di Log Warehouse`, 'success');
+            }
+
+            function printReceipt() {
+                // Otomatis generate UID unik baru setiap kali tombol Print ditekan
+                scaleState.activeBincardUid = generateUniqueUid();
+                renderBincardPreview();
+                openModal('receiptModal');
+            }
+
+            function triggerThermalPrint() {
+                recordPrintedBincardToLog();
+                showToast(`Mencetak BINCARD [${scaleState.activeBincardUid}]...`, 'success');
+                window.print();
+            }
+
+            // =====================================================================
+            // WAREHOUSE OUTBOUND: SCAN QR PENGAMBILAN BARANG
+            // =====================================================================
+            function openWarehouseScanModal() {
+                // Jika belum ada BINCARD tersimpan sama sekali, simpan batch aktif sebagai contoh siap scan
+                if (scaleState.printedBincards.length === 0) {
+                    if (!scaleState.activeBincardUid) {
+                        scaleState.activeBincardUid = generateUniqueUid();
+                    }
+                    recordPrintedBincardToLog();
+                }
+                closeModal('receiptModal');
+                renderWarehouseBatchList();
+                openModal('warehouseScanModal');
+            }
+
+            function renderWarehouseBatchList() {
+                const listEl = document.getElementById('warehouseBatchList');
+                const statsEl = document.getElementById('warehouseSummaryStats');
+                const inStockCount = scaleState.printedBincards.filter(b => b.status === 'IN_STOCK').length;
+                const takenCount = scaleState.printedBincards.filter(b => b.status === 'TAKEN').length;
+
+                statsEl.textContent = `${inStockCount} Tersedia • ${takenCount} Sudah Diambil`;
+
+                if (scaleState.printedBincards.length === 0) {
+                    listEl.innerHTML = `<div class="text-center text-slate-400 py-6 text-xs">Belum ada BINCARD yang dicetak.</div>`;
+                    return;
+                }
+
+                listEl.innerHTML = scaleState.printedBincards.map(item => {
+                    const isTaken = item.status === 'TAKEN';
+                    return `
+                        <div class="p-3 rounded-xl border ${isTaken ? 'bg-slate-900/60 border-slate-700 opacity-85' : 'bg-slate-800/95 border-emerald-500/40'} flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                            <div class="space-y-0.5">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="font-mono text-xs font-black ${isTaken ? 'text-slate-400 line-through' : 'text-emerald-300'}">${item.uid}</span>
+                                    ${isTaken
+                                        ? `<span class="px-2 py-0.5 rounded bg-rose-600/90 text-white text-[10px] font-extrabold uppercase">✓ SUDAH DIAMBIL (TAKEN)</span>`
+                                        : `<span class="px-2 py-0.5 rounded bg-emerald-600/90 text-white text-[10px] font-extrabold uppercase">● IN STOCK (RAK ${item.lokasiRak})</span>`
+                                    }
+                                </div>
+                                <div class="text-xs font-bold text-white">${item.namaBarang} • <span class="text-sky-300">${item.jumlah}</span></div>
+                                <div class="text-[10px] text-slate-400">
+                                    Supplier: ${item.supplier} • Exp: ${item.expiredDate} • Cetak: ${item.printedAt}
+                                </div>
+                                ${isTaken ? `<div class="text-[10px] text-amber-300 font-semibold">Diambil pukul ${item.takenAt} oleh ${item.takenBy}</div>` : ''}
+                            </div>
+                            <div class="shrink-0">
+                                ${isTaken
+                                    ? `<span class="inline-block px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-[11px] font-bold text-slate-400">Terkunci (Keluar)</span>`
+                                    : `<button onclick="simulateScanByUid('${item.uid}')" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs transition shadow-sm">
+                                        📷 Simulasi Scan QR
+                                       </button>`
+                                }
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            function simulateScanByUid(uid) {
+                document.getElementById('scanUidInput').value = uid;
+                processWarehouseQrScan();
+            }
+
+            function processWarehouseQrScan() {
+                const rawInput = document.getElementById('scanUidInput').value.trim().toUpperCase();
+                const operatorName = document.getElementById('scanOperatorInput').value.trim() || 'Operator Warehouse';
+
+                if (!rawInput) {
+                    showToast('Masukkan atau pilih kode UID BINCARD terlebih dahulu.', 'warning');
+                    return;
+                }
+
+                // Mendukung baik input UID langsung maupun hasil scan JSON string dari QR Code
+                let targetUid = rawInput;
+                try {
+                    const parsed = JSON.parse(rawInput);
+                    if (parsed && parsed.uid) targetUid = parsed.uid.toUpperCase();
+                } catch (_) {
+                    // Gunakan teks UID langsung
+                }
+
+                const batch = scaleState.printedBincards.find(b => b.uid.toUpperCase() === targetUid);
+                if (!batch) {
+                    showToast(`UID "${targetUid}" tidak ditemukan di database BINCARD tercetak!`, 'warning');
+                    return;
+                }
+
+                if (batch.status === 'TAKEN') {
+                    showToast(`DITOLAK: Barang [${batch.uid}] SUDAH DIAMBIL pada ${batch.takenAt} oleh ${batch.takenBy}!`, 'warning');
+                    return;
+                }
+
+                batch.status = 'TAKEN';
+                batch.takenAt = formatClock(scaleState.secondsOfDay);
+                batch.takenBy = operatorName;
+
+                document.getElementById('scanUidInput').value = '';
+                renderWarehouseBatchList();
+                showToast(`SCAN BERHASIL: [${batch.uid}] (${batch.namaBarang}) ditandai SUDAH DIAMBIL oleh ${operatorName}`, 'success');
+            }
+
+            // =====================================================================
+            // FORM INBOUND TALLY SHEET & CATATAN KOMPLAIN SUPPLIER
+            // =====================================================================
+            function renderTallyMarksSvg(count) {
+                if (count <= 0) return '&nbsp;';
+                // Menggambar turus pagar (tally marks) 1-5 per kotak seperti pada formulir fisik
+                const bars = Math.min(count, 4);
+                let lines = '';
+                for (let i = 0; i < bars; i++) {
+                    const x = 6 + (i * 5);
+                    lines += `<line x1="${x}" y1="3" x2="${x}" y2="17" stroke="#111" stroke-width="1.8" stroke-linecap="round"/>`;
+                }
+                if (count >= 5) {
+                    lines += `<line x1="3" y1="15" x2="24" y2="5" stroke="#111" stroke-width="1.8" stroke-linecap="round"/>`;
+                }
+                return `<svg class="w-7 h-5 mx-auto inline-block" viewBox="0 0 28 20">${lines}</svg>`;
+            }
+
+            function openTallySheetModal() {
+                const currentClock = formatClock(scaleState.secondsOfDay);
+                const catatanEl = document.getElementById('tsCatatanInput');
+                const totalStr = document.getElementById('totalWeightText').textContent;
+
+                // Perbarui catatan default secara dinamis jika masih menggunakan format standar
+                if (catatanEl.value.startsWith('KOMPLAIN SUPPLIER:')) {
+                    catatanEl.value = `KOMPLAIN SUPPLIER: Ditemukan ${scaleState.batchCount} krat (${totalStr} kg) ${scaleState.jenis} dengan kondisi "${scaleState.kondisi}" pada pengiriman ${scaleState.supplier} (Jam ${currentClock}). Mohon evaluasi kualitas & penanganan rantai dingin sebelum pengiriman berikutnya.`;
+                }
+
+                syncTallySheetPreview();
+                openModal('tallySheetModal');
+            }
+
+            function appendComplaintTemplate(text) {
+                const catatanEl = document.getElementById('tsCatatanInput');
+                const current = catatanEl.value.trim();
+                catatanEl.value = current ? `${current} ${text}` : `KOMPLAIN SUPPLIER: ${text}`;
+                syncTallySheetPreview();
+            }
+
+            function clearComplaintNote() {
+                document.getElementById('tsCatatanInput').value = '';
+                syncTallySheetPreview();
+            }
+
+            function syncTallySheetPreview() {
+                const totalStr = document.getElementById('totalWeightText').textContent;
+                const currentClock = formatClock(scaleState.secondsOfDay);
+                const incDisplay = formatIsoToDisplay(scaleState.incomingDateISO);
+
+                const urutan = document.getElementById('tsUrutanInput').value.trim() || 'TLY-20261214-01';
+                const jamDatang = document.getElementById('tsJamDatangInput').value.trim() || '15:05:00';
+                const startBongkar = document.getElementById('tsStartBongkarInput').value.trim() || '15:18:00';
+                const totalPallet = document.getElementById('tsTotalPalletInput').value.trim() || '1 Pallet';
+                const totalReject = document.getElementById('tsTotalRejectInput').value.trim() || '0 kg';
+                const catatanText = document.getElementById('tsCatatanInput').value.trim() || '-';
+
+                document.getElementById('tsDocUrutan').textContent = `: ${urutan}`;
+                document.getElementById('tsDocSupplier').textContent = `: ${scaleState.supplier}`;
+                document.getElementById('tsDocJamDatang').textContent = `: ${jamDatang}`;
+                document.getElementById('tsDocStartBongkar').textContent = `: ${startBongkar}`;
+                document.getElementById('tsDocSelesaiBongkar').textContent = `: ${currentClock}`;
+
+                document.getElementById('tsDocTotalPallet').textContent = totalPallet;
+                document.getElementById('tsDocTotalItem').textContent = `1 Item (${scaleState.batchCount} Krat)`;
+                document.getElementById('tsDocTotalRelease').textContent = `${totalStr} kg`;
+                document.getElementById('tsDocTotalReject').textContent = totalReject;
+
+                document.getElementById('tsDocCatatanCell').textContent = catatanText;
+                document.getElementById('tsDocFooterMeta').textContent = `Doc: INB-RM-2026 • Ref UID: ${scaleState.activeBincardUid || 'RM-20261214-R01'}`;
+                document.getElementById('tsDocTglDriver').textContent = `Tgl. : ${incDisplay}`;
+                document.getElementById('tsDocTglKoord').textContent = `Tgl. : ${incDisplay}`;
+                document.getElementById('tsDocTglSpv').textContent = `Tgl. : ${incDisplay}`;
+
+                // Susun baris item pada tabel Tally Sheet (Item aktif di baris atas + baris kedua sebagai referensi form)
+                const activeItemName = scaleState.jenis.toUpperCase();
+                const secondItemName = activeItemName === 'BONELESS DADA' ? 'BONELESS PAHA' : 'BONELESS DADA';
+                const isKuning = scaleState.kondisi.toLowerCase().includes('kuning');
+
+                // Distribusikan turus pagar (5 krat per kotak kolom)
+                const totalKrat = scaleState.batchCount;
+                const tallyCellsRow1 = [];
+                let remaining = totalKrat;
+                for (let c = 0; c < 8; c++) {
+                    const take = Math.min(remaining, 5);
+                    remaining -= take;
+                    tallyCellsRow1.push(`<td class="border-r border-black py-0.5 px-1">${renderTallyMarksSvg(take)}</td>`);
+                }
+
+                const freshVal = isKuning ? '-' : `${totalStr} kg`;
+                const kuningVal = isKuning ? `${totalStr} kg` : '-';
+
+                const tbody = document.getElementById('tsMainTableBody');
+                tbody.innerHTML = `
+                    <!-- KELOMPOK ITEM 1 (ITEM AKTIF DARI TIMBANGAN) -->
+                    <tr class="border-b border-black h-6">
+                        <td rowspan="5" class="border-r-2 border-b-2 border-black px-2 py-2 font-black text-xs uppercase align-middle bg-slate-50">${activeItemName}</td>
+                        ${tallyCellsRow1.join('')}
+                        <td class="border-r border-black px-1 font-bold">${freshVal}</td>
+                        <td class="border-r border-black px-1 font-black bg-[#FACC15]">${kuningVal}</td>
+                        <td class="px-1 font-black font-mono">${totalStr} kg</td>
+                    </tr>
+                    <tr class="border-b border-black h-5 text-[10px] text-slate-600">
+                        <td class="border-r border-black font-mono">${scaleState.logs.slice(0, 5).map(l => l.weight.toFixed(2)).join(', ') || '&nbsp;'}</td>
+                        <td class="border-r border-black font-mono">${scaleState.logs.slice(5, 10).map(l => l.weight.toFixed(2)).join(', ') || '&nbsp;'}</td>
+                        <td class="border-r border-black">&nbsp;</td>
+                        <td class="border-r border-black">&nbsp;</td>
+                        <td class="border-r border-black">&nbsp;</td>
+                        <td class="border-r border-black">&nbsp;</td>
+                        <td class="border-r border-black">&nbsp;</td>
+                        <td class="border-r border-black">&nbsp;</td>
+                        <td class="border-r border-black">&nbsp;</td>
+                        <td class="border-r border-black bg-[#FACC15]">&nbsp;</td>
+                        <td>&nbsp;</td>
+                    </tr>
+                    <tr class="border-b border-black h-5">
+                        <td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td>
+                        <td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td>
+                        <td class="border-r border-black">&nbsp;</td><td class="border-r border-black bg-[#FACC15]">&nbsp;</td><td>&nbsp;</td>
+                    </tr>
+                    <tr class="border-b border-black h-5">
+                        <td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td>
+                        <td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td>
+                        <td class="border-r border-black">&nbsp;</td><td class="border-r border-black bg-[#FACC15]">&nbsp;</td><td>&nbsp;</td>
+                    </tr>
+                    <tr class="border-b-2 border-black h-5">
+                        <td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td>
+                        <td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td>
+                        <td class="border-r border-black">&nbsp;</td><td class="border-r border-black bg-[#FACC15]">&nbsp;</td><td>&nbsp;</td>
+                    </tr>
+
+                    <!-- KELOMPOK ITEM 2 (BARIS TAMBAHAN SESUAI FORM) -->
+                    <tr class="border-b border-black h-5">
+                        <td rowspan="5" class="border-r-2 border-black px-2 py-2 font-black text-xs uppercase align-middle">${secondItemName}</td>
+                        <td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td>
+                        <td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td>
+                        <td class="border-r border-black">-</td><td class="border-r border-black bg-[#FACC15]">-</td><td>0 kg</td>
+                    </tr>
+                    <tr class="border-b border-black h-5">
+                        <td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td>
+                        <td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td>
+                        <td class="border-r border-black">&nbsp;</td><td class="border-r border-black bg-[#FACC15]">&nbsp;</td><td>&nbsp;</td>
+                    </tr>
+                    <tr class="border-b border-black h-5">
+                        <td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td>
+                        <td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td>
+                        <td class="border-r border-black">&nbsp;</td><td class="border-r border-black bg-[#FACC15]">&nbsp;</td><td>&nbsp;</td>
+                    </tr>
+                    <tr class="border-b border-black h-5">
+                        <td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td>
+                        <td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td>
+                        <td class="border-r border-black">&nbsp;</td><td class="border-r border-black bg-[#FACC15]">&nbsp;</td><td>&nbsp;</td>
+                    </tr>
+                    <tr class="h-5">
+                        <td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td>
+                        <td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td><td class="border-r border-black">&nbsp;</td>
+                        <td class="border-r border-black">&nbsp;</td><td class="border-r border-black bg-[#FACC15]">&nbsp;</td><td>&nbsp;</td>
+                    </tr>
+                `;
+            }
+
+            function printTallySheetDocument() {
+                showToast('Mencetak Form Inbound Tally Sheet & Catatan Komplain Supplier...', 'success');
+                window.print();
+            }
+
+            // =====================================================================
+            // SIMULASI LOAD CELL (FLUKTUASI SENSOR -> STABLE)
+            // =====================================================================
+            function simulateLoad(targetVal) {
+                const display = document.getElementById('mainWeightDisplay');
+                const pill = document.getElementById('liveStatusPill');
+                const indStable = document.getElementById('indStable');
+
+                pill.textContent = 'MEASURING...';
+                pill.className = 'px-2.5 py-1 rounded bg-scaleOrange text-white font-mono text-[11px] font-bold';
+                indStable.style.opacity = '0.35';
+
+                let ticks = 0;
+                const timer = setInterval(() => {
+                    ticks++;
+                    if (ticks < 5) {
+                        const jitter = (Math.random() - 0.5) * 0.4;
+                        display.textContent = Math.max(0, targetVal + jitter).toFixed(2);
+                    } else {
+                        clearInterval(timer);
+                        scaleState.currentWeight = parseFloat(targetVal.toFixed(2));
+                        pill.textContent = 'STABLE';
+                        pill.className = 'px-2.5 py-1 rounded bg-scaleNavy/30 text-white font-mono text-[11px] font-bold';
+                        indStable.style.opacity = '1';
+                        updateScreen();
+                    }
+                }, 65);
+            }
+
+            function simulateRandomBasket() {
+                const offset = (Math.random() * 0.32) - 0.16;
+                const randomWeight = parseFloat((STD_CONTAINER_WEIGHT + offset).toFixed(2));
+                simulateLoad(randomWeight);
+            }
+
+            function applyManualLoad() {
+                const val = parseFloat(document.getElementById('manualInputVal').value);
+                if (!isNaN(val) && val >= 0) {
+                    simulateLoad(val);
+                    closeModal('manualWeightModal');
+                }
+            }
+
+            // =====================================================================
+            // PENGATURAN METADATA (SUPPLIER, JENIS, KONDISI) & DRAWER
+            // =====================================================================
+            function setSupplier(name) {
+                scaleState.supplier = name;
+                document.getElementById('supplierText').textContent = name;
+                closeModal('supplierModal');
+                showToast(`Supplier: ${name}`, 'info');
+            }
+
+            function setJenis(jenisName) {
+                scaleState.jenis = jenisName;
+                document.getElementById('jenisText').textContent = jenisName;
+                document.getElementById('footerSummaryItem').textContent = jenisName;
+                closeModal('jenisModal');
+                showToast(`Jenis Ayam: ${jenisName}`, 'info');
+            }
+
+            function setKondisi(kondisiName, dotClass) {
+                scaleState.kondisi = kondisiName;
+                scaleState.kondisiDotClass = dotClass;
+                document.getElementById('kondisiBadgeText').innerHTML = `
+                    <span class="w-2.5 h-2.5 rounded-full ${dotClass} border border-slate-900/40"></span>
+                    ${kondisiName}
+                `;
+                document.getElementById('footerSummaryKondisi').textContent = kondisiName;
+                closeModal('kondisiModal');
+                showToast(`Kondisi QC: ${kondisiName}`, 'info');
+            }
+
+            function toggleHistoryDrawer() {
+                scaleState.drawerOpen = !scaleState.drawerOpen;
+                const drawer = document.getElementById('historyDrawer');
+                const arrow = document.getElementById('drawerArrowIcon');
+                if (scaleState.drawerOpen) {
+                    drawer.classList.remove('-translate-x-full');
+                    arrow.classList.add('rotate-180');
+                } else {
+                    drawer.classList.add('-translate-x-full');
+                    arrow.classList.remove('rotate-180');
+                }
+            }
+
+            function renderDrawerLogs() {
+                const list = document.getElementById('drawerList');
+                if (scaleState.logs.length === 0) {
+                    list.innerHTML = `<div class="text-center text-slate-400 py-6">Belum ada riwayat container.</div>`;
+                    return;
+                }
+                list.innerHTML = scaleState.logs.map(item => `
+                    <div class="${item.isCurrent ? 'bg-sky-900/60 border-scaleBlue' : 'bg-slate-800/90 border-slate-700'} border rounded-lg px-2.5 py-2 flex items-center justify-between">
+                        <div>
+                            <div class="font-bold text-white flex items-center gap-1.5">
+                                <span>Container #${item.no}</span>
+                                ${item.isCurrent ? '<span class="text-[9px] bg-scaleOrange text-white px-1.5 py-0.2 rounded uppercase">Aktif</span>' : ''}
+                            </div>
+                            <div class="text-[10px] text-slate-400">${item.time} • ${item.jenis} (<span class="text-amber-300 font-semibold">${item.kondisi}</span>)</div>
+                        </div>
+                        <div class="font-mono font-extrabold text-sky-300 text-sm">${item.weight.toFixed(2)} kg</div>
+                    </div>
+                `).join('');
+            }
+
+            // =====================================================================
+            // MODAL & TOAST HELPERS
+            // =====================================================================
+            function openModal(id) {
+                const el = document.getElementById(id);
+                el.classList.remove('hidden');
+                el.classList.add('flex');
+            }
+
+            function closeModal(id) {
+                const el = document.getElementById(id);
+                el.classList.add('hidden');
+                el.classList.remove('flex');
+            }
+
+            function closeAllModals() {
+                ['supplierModal', 'jenisModal', 'kondisiModal', 'manualWeightModal', 'receiptModal', 'warehouseScanModal', 'tallySheetModal'].forEach(closeModal);
+                if (scaleState.drawerOpen) toggleHistoryDrawer();
+            }
+
+            function showToast(msg, type = 'info') {
+                const container = document.getElementById('toastContainer');
+                const el = document.createElement('div');
+                const bgMap = {
+                    success: 'bg-emerald-700 border-emerald-400 text-white',
+                    warning: 'bg-amber-600 border-amber-300 text-white',
+                    info: 'bg-scaleNavy border-scaleOrange text-white'
+                };
+                el.className = `px-3.5 py-2.5 rounded-xl border shadow-xl text-xs font-bold flex items-center gap-2 transition-all duration-200 ${bgMap[type] || bgMap.info}`;
+                el.innerHTML = `<span>●</span><span>${msg}</span>`;
+                container.appendChild(el);
+                setTimeout(() => {
+                    el.style.opacity = '0';
+                    setTimeout(() => el.remove(), 250);
+                }, 3000);
+            }
+
+            window.addEventListener('DOMContentLoaded', function() {
+                updateScreen();
+            });
+        </script>
+    </body>
+</html>
