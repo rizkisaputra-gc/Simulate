@@ -455,7 +455,7 @@
     <header class="viewer-head">
       <div class="viewer-title" id="viewer-title">Digital Twin produk</div>
       <div class="viewer-actions">
-        <a class="viewer-link" id="open-twin-tab" href="../index.html" target="_blank" rel="noopener">Buka tab baru ↗</a>
+        <a class="viewer-link" id="open-twin-tab" href="../timbangan.html" target="_blank" rel="noopener">Buka tab baru ↗</a>
         <button class="viewer-close" id="close-viewer" type="button" aria-label="Kembali ke layout gedung">Kembali ke gedung</button>
       </div>
     </header>
@@ -519,7 +519,7 @@
     let zoom = 1;
 
     function productTwinUrl(productId) {
-      const url = new URL('../index.html', window.location.href);
+      const url = new URL('../timbangan.html', window.location.href);
       url.searchParams.set('product', productId);
       url.searchParams.set('mode', 'existing');
       return url.href;
