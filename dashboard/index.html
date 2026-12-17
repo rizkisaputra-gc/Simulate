@@ -20,11 +20,156 @@
         };
     </script>
     <style>
+        /* Modern UI Table & Light Mode Overrides */
+        body {
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        body.light-mode {
+            background-color: #F1F5F9 !important;
+            color: #0F172A !important;
+        }
+        body.light-mode header {
+            background-color: rgba(255, 255, 255, 0.92) !important;
+            border-color: #E2E8F0 !important;
+        }
+        body.light-mode #pageTitle {
+            color: #0F172A !important;
+        }
+        body.light-mode #pageSubtitle {
+            color: #64748B !important;
+        }
+        body.light-mode .surface-card {
+            background-color: #FFFFFF !important;
+            border-color: #E2E8F0 !important;
+            box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.06) !important;
+        }
+        body.light-mode .surface-input {
+            background-color: #F8FAFC !important;
+            border-color: #CBD5E1 !important;
+            color: #0F172A !important;
+        }
+        body.light-mode .nav-pill-idle {
+            background-color: #F1F5F9 !important;
+            color: #475569 !important;
+        }
+        body.light-mode .nav-pill-idle:hover {
+            background-color: #E2E8F0 !important;
+            color: #0F172A !important;
+        }
+        body.light-mode .modern-table-wrap {
+            background-color: #FFFFFF !important;
+            border-color: #E2E8F0 !important;
+            box-shadow: 0 8px 30px -6px rgba(15, 23, 42, 0.08) !important;
+        }
+        body.light-mode .modern-table thead tr {
+            background-color: #F8FAFC !important;
+            color: #475569 !important;
+            border-color: #E2E8F0 !important;
+        }
+        body.light-mode .modern-table tbody tr {
+            border-color: #F1F5F9 !important;
+            color: #1E293B !important;
+        }
+        body.light-mode .modern-table tbody tr:hover {
+            background-color: #F8FAFC !important;
+        }
+        body.light-mode .modern-text-primary {
+            color: #0F172A !important;
+        }
+        body.light-mode .modern-text-muted {
+            color: #64748B !important;
+        }
+        body.light-mode .modern-soft-bg {
+            background-color: #F8FAFC !important;
+            border-color: #E2E8F0 !important;
+        }
+        body.light-mode .modern-stock-row {
+            background-color: #FFFBEB !important;
+            color: #0F172A !important;
+        }
+        body.light-mode .modern-total-cell {
+            background-color: #FEF3C7 !important;
+            color: #92400E !important;
+        }
+        /* Fix invisible white text on buttons & badges in Light Mode */
+        body.light-mode #themeToggleBtn,
+        body.light-mode button[onclick="window.print()"] {
+            background-color: #FFFFFF !important;
+            color: #0F172A !important;
+            border-color: #CBD5E1 !important;
+        }
+        body.light-mode #themeToggleBtn:hover,
+        body.light-mode button[onclick="window.print()"]:hover {
+            background-color: #F1F5F9 !important;
+        }
+        body.light-mode .text-white:not([class*="bg-amber"]):not([class*="bg-sky"]):not([class*="bg-blue"]):not([class*="bg-emerald"]):not([class*="bg-rose"]):not([class*="bg-[#800000]"]):not([class*="bg-[#DC2626]"]) {
+            color: #0F172A !important;
+        }
+        body.light-mode .text-slate-300,
+        body.light-mode .text-slate-400 {
+            color: #475569 !important;
+        }
+        body.light-mode .bg-slate-800 {
+            background-color: #E2E8F0 !important;
+            color: #1E293B !important;
+        }
+        body.light-mode .bg-slate-800:hover {
+            background-color: #CBD5E1 !important;
+            color: #0F172A !important;
+        }
+        body.light-mode .bg-slate-950 {
+            background-color: #F8FAFC !important;
+            border-color: #CBD5E1 !important;
+            color: #0F172A !important;
+        }
+
+        /* Dark Mode Modern Table Base */
+        .modern-table-wrap {
+            background-color: #0F172A;
+            border: 1px solid #1E293B;
+            border-radius: 1rem;
+            box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.45);
+            overflow: hidden;
+        }
+        .modern-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        .modern-table thead tr {
+            background-color: #111C31;
+            color: #94A3B8;
+        }
+        .modern-table th {
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            border-bottom: 1px solid #1E293B;
+        }
+        .modern-table td {
+            border-bottom: 1px solid rgba(30, 41, 59, 0.75);
+        }
+        .modern-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+        .modern-table tbody tr {
+            transition: background-color 0.15s ease;
+        }
+        .modern-table tbody tr:hover {
+            background-color: rgba(30, 41, 59, 0.55);
+        }
+        .modern-stock-row {
+            background-color: rgba(245, 158, 11, 0.08);
+        }
+        .modern-total-cell {
+            background-color: rgba(245, 158, 11, 0.12);
+            color: #FCD34D;
+        }
+
         @media print {
             body { background: #fff !important; color: #000 !important; }
             .no-print { display: none !important; }
             .print-full { max-width: 100% !important; padding: 0 !important; }
-            .print-card { border: 2px solid #000 !important; box-shadow: none !important; border-radius: 0 !important; }
+            .print-card { border: 1px solid #cbd5e1 !important; box-shadow: none !important; border-radius: 8px !important; }
         }
     </style>
 </head>
@@ -48,10 +193,14 @@
                 </div>
 
                 <div class="flex items-center gap-2">
-                    <button onclick="window.print()" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white transition">
+                    <button onclick="toggleTheme()" id="themeToggleBtn" class="px-3.5 py-2 rounded-lg surface-card bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white transition flex items-center gap-1.5">
+                        <span id="themeIcon">☀️</span>
+                        <span id="themeLabel">Light Mode</span>
+                    </button>
+                    <button onclick="window.print()" class="px-3.5 py-2 rounded-lg surface-card bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white transition">
                         🖨️ Cetak Halaman
                     </button>
-                    <a href="../timbangan.html" class="px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition flex items-center gap-1.5">
+                    <a href="../index.html" class="px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition flex items-center gap-1.5">
                         <span>←</span><span>HMI Timbangan</span>
                     </a>
                 </div>
@@ -62,13 +211,13 @@
                 <button onclick="switchSubmenu('master')" id="tab-master" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20 whitespace-nowrap transition flex items-center gap-1.5">
                     <span>📋</span><span>Master Database</span>
                 </button>
-                <button onclick="switchSubmenu('wet')" id="tab-wet" class="px-4 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white whitespace-nowrap transition flex items-center gap-1.5">
+                <button onclick="switchSubmenu('wet')" id="tab-wet" class="nav-pill-idle px-4 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white whitespace-nowrap transition flex items-center gap-1.5">
                     <span>📊</span><span>Stock Wet &amp; Occupancy</span>
                 </button>
-                <button onclick="switchSubmenu('fefo')" id="tab-fefo" class="px-4 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white whitespace-nowrap transition flex items-center gap-1.5">
+                <button onclick="switchSubmenu('fefo')" id="tab-fefo" class="nav-pill-idle px-4 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white whitespace-nowrap transition flex items-center gap-1.5">
                     <span>⏳</span><span>Dashboard FEFO</span>
                 </button>
-                <button onclick="switchSubmenu('card-wet')" id="tab-card-wet" class="px-4 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white whitespace-nowrap transition flex items-center gap-1.5">
+                <button onclick="switchSubmenu('card-wet')" id="tab-card-wet" class="nav-pill-idle px-4 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white whitespace-nowrap transition flex items-center gap-1.5">
                     <span>🗂️</span><span>Kartu Stock Wet</span>
                 </button>
             </nav>
@@ -83,31 +232,31 @@
         <section id="view-master" class="space-y-5">
             <!-- KPI RINGKASAN -->
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 no-print">
-                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
+                <div class="surface-card bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
                     <span class="text-[11px] font-bold uppercase text-slate-400">Total SKU Master</span>
                     <div class="mt-2 flex items-baseline gap-2">
-                        <span id="statTotal" class="text-2xl sm:text-3xl font-black text-white font-mono">0</span>
+                        <span id="statTotal" class="modern-text-primary text-2xl sm:text-3xl font-black text-white font-mono">0</span>
                         <span class="text-xs text-slate-400">Item</span>
                     </div>
                 </div>
-                <div class="bg-slate-900/90 border border-cyan-500/30 rounded-2xl p-4">
-                    <span class="text-[11px] font-bold uppercase text-cyan-400">Kategori Chilled</span>
+                <div class="surface-card bg-slate-900/90 border border-cyan-500/30 rounded-2xl p-4">
+                    <span class="text-[11px] font-bold uppercase text-cyan-500">Kategori Chilled</span>
                     <div class="mt-2 flex items-baseline gap-2">
-                        <span id="statChilled" class="text-2xl sm:text-3xl font-black text-cyan-400 font-mono">0</span>
+                        <span id="statChilled" class="text-2xl sm:text-3xl font-black text-cyan-500 font-mono">0</span>
                         <span class="text-xs text-slate-400">Ayam Segar</span>
                     </div>
                 </div>
-                <div class="bg-slate-900/90 border border-blue-500/30 rounded-2xl p-4">
-                    <span class="text-[11px] font-bold uppercase text-blue-400">Kategori Frozen</span>
+                <div class="surface-card bg-slate-900/90 border border-blue-500/30 rounded-2xl p-4">
+                    <span class="text-[11px] font-bold uppercase text-blue-500">Kategori Frozen</span>
                     <div class="mt-2 flex items-baseline gap-2">
-                        <span id="statFrozen" class="text-2xl sm:text-3xl font-black text-blue-400 font-mono">0</span>
+                        <span id="statFrozen" class="text-2xl sm:text-3xl font-black text-blue-500 font-mono">0</span>
                         <span class="text-xs text-slate-400">Beku</span>
                     </div>
                 </div>
-                <div class="bg-slate-900/90 border border-lime-500/30 rounded-2xl p-4">
-                    <span class="text-[11px] font-bold uppercase text-lime-400">Sayur &amp; Dry RM</span>
+                <div class="surface-card bg-slate-900/90 border border-lime-500/30 rounded-2xl p-4">
+                    <span class="text-[11px] font-bold uppercase text-emerald-500">Sayur &amp; Dry RM</span>
                     <div class="mt-2 flex items-baseline gap-2">
-                        <span id="statOther" class="text-2xl sm:text-3xl font-black text-lime-400 font-mono">0</span>
+                        <span id="statOther" class="text-2xl sm:text-3xl font-black text-emerald-500 font-mono">0</span>
                         <span class="text-xs text-slate-400">Pendukung</span>
                     </div>
                 </div>
@@ -115,14 +264,14 @@
 
             <!-- PANEL ANALISA CHART MASTER DATABASE -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 no-print">
-                <div class="lg:col-span-4 bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
-                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-amber-400 mb-3">Distribusi Kategori SKU</h2>
+                <div class="surface-card lg:col-span-4 bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-amber-500 mb-3">Distribusi Kategori SKU</h2>
                     <div class="relative h-[210px]">
                         <canvas id="chartKategori"></canvas>
                     </div>
                 </div>
-                <div class="lg:col-span-8 bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
-                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-sky-400 mb-3">Kapasitas Qty per Pallet (Item Utama)</h2>
+                <div class="surface-card lg:col-span-8 bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-sky-500 mb-3">Kapasitas Qty per Pallet (Item Utama)</h2>
                     <div class="relative h-[210px]">
                         <canvas id="chartPallet"></canvas>
                     </div>
@@ -130,9 +279,9 @@
             </div>
 
             <!-- FILTER MASTER -->
-            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 no-print">
-                <input id="masterSearch" type="text" oninput="renderMasterTable()" placeholder="Cari nama barang atau kategori..." class="flex-1 min-w-[220px] max-w-sm bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2 text-xs text-white outline-none">
-                <select id="masterCatFilter" onchange="renderMasterTable()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none">
+            <div class="surface-card bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 no-print">
+                <input id="masterSearch" type="text" oninput="renderMasterTable()" placeholder="Cari nama barang atau kategori..." class="surface-input flex-1 min-w-[220px] max-w-sm bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2 text-xs text-white outline-none">
+                <select id="masterCatFilter" onchange="renderMasterTable()" class="surface-input bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none">
                     <option value="">Semua Kategori</option>
                     <option value="Chilled">Chilled</option>
                     <option value="Frozen">Frozen</option>
@@ -141,26 +290,23 @@
                 </select>
             </div>
 
-            <!-- TABEL MASTER DATABASE -->
-            <div class="bg-slate-900 rounded-2xl border-2 border-slate-700 overflow-hidden shadow-2xl overflow-x-auto print-card">
-                <table class="w-full border-collapse text-xs min-w-[920px]">
+            <!-- TABEL MASTER DATABASE (MODERN NON-EXCEL) -->
+            <div class="modern-table-wrap overflow-x-auto print-card">
+                <table class="modern-table text-xs min-w-[920px]">
                     <thead>
-                        <tr class="bg-[#173647] text-white font-black uppercase text-center border-b-2 border-slate-600">
-                            <th rowspan="2" class="px-3 py-2 border-r border-slate-600">Keterangan</th>
-                            <th rowspan="2" class="px-3 py-2 border-r border-slate-600">Kategori</th>
-                            <th rowspan="2" class="px-3 py-2 border-r border-slate-600 text-left">Nama Barang</th>
-                            <th rowspan="2" class="px-3 py-2 border-r border-slate-600">Satuan</th>
-                            <th colspan="3" class="px-3 py-1.5 border-r border-slate-600 border-b border-slate-600">Satuan Lapangan + GIS</th>
-                            <th rowspan="2" class="px-3 py-2 border-r border-slate-600">Konversi (Kg/Krat)</th>
-                            <th rowspan="2" class="px-3 py-2">Qty / Pallet</th>
-                        </tr>
-                        <tr class="bg-[#1f495e] text-sky-100 font-bold text-[11px] border-b border-slate-600">
-                            <th class="px-2 py-1 border-r border-slate-600">Satuan #1</th>
-                            <th class="px-2 py-1 border-r border-slate-600">Satuan #2</th>
-                            <th class="px-2 py-1 border-r border-slate-600">Satuan #3</th>
+                        <tr class="uppercase text-[11px]">
+                            <th class="px-4 py-3.5 text-left">Keterangan</th>
+                            <th class="px-3 py-3.5 text-center">Kategori</th>
+                            <th class="px-4 py-3.5 text-left">Nama Barang</th>
+                            <th class="px-3 py-3.5 text-center">Satuan</th>
+                            <th class="px-3 py-3.5 text-center">Satuan #1</th>
+                            <th class="px-3 py-3.5 text-center">Satuan #2</th>
+                            <th class="px-3 py-3.5 text-center">Satuan #3</th>
+                            <th class="px-3 py-3.5 text-center">Konversi (Kg/Krat)</th>
+                            <th class="px-4 py-3.5 text-right">Qty / Pallet</th>
                         </tr>
                     </thead>
-                    <tbody id="masterBody" class="divide-y divide-slate-800 bg-slate-950/70"></tbody>
+                    <tbody id="masterBody"></tbody>
                 </table>
             </div>
         </section>
@@ -170,103 +316,113 @@
         <!-- ===================================================================== -->
         <section id="view-wet" class="space-y-5 hidden">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-center no-print">
-                <div class="lg:col-span-5 grid grid-cols-2 border-2 border-slate-700 rounded-2xl overflow-hidden shadow-lg">
-                    <div class="bg-[#DC2626] text-white font-black text-lg tracking-widest flex items-center justify-center py-3 uppercase">TANGGAL</div>
-                    <div class="bg-slate-950 text-white font-mono font-bold text-lg flex items-center justify-center py-3">
-                        <input id="wetDatePicker" type="date" value="2026-12-15" onchange="updateDateLabel()" class="bg-transparent text-white text-center outline-none [color-scheme:dark]">
+                <div class="surface-card lg:col-span-5 grid grid-cols-2 border border-slate-700 rounded-2xl overflow-hidden shadow-sm">
+                    <div class="bg-[#DC2626] text-white font-black text-sm sm:text-base tracking-widest flex items-center justify-center py-3 uppercase">TANGGAL</div>
+                    <div class="modern-soft-bg bg-slate-950 text-white font-mono font-bold text-sm sm:text-base flex items-center justify-center py-3">
+                        <input id="wetDatePicker" type="date" value="2026-12-15" onchange="updateDateLabel()" class="modern-text-primary bg-transparent text-white text-center outline-none">
                     </div>
                 </div>
-                <div class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+                <div class="surface-card lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2 text-xs font-bold">
                         <span class="text-slate-400">Pilih Shift:</span>
                         <button onclick="setShift(1)" id="btnShift1" class="px-4 py-2 rounded-xl bg-[#800000] text-white border border-red-400">SHIFT 1</button>
                         <button onclick="setShift(2)" id="btnShift2" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 hover:bg-blue-700 hover:text-white">SHIFT 2</button>
                         <button onclick="setShift(3)" id="btnShift3" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 hover:bg-emerald-700 hover:text-white">SHIFT 3</button>
                     </div>
+                    <span class="text-[11px] font-mono text-sky-500 font-semibold">Berlaku di Stock Wet, FEFO &amp; Kartu Stock</span>
                 </div>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 no-print">
-                <div class="lg:col-span-6 bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
-                    <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-rose-400 mb-3">Perbandingan Total Stok Wet Ayam (Kg) per Shift</h2>
+                <div class="surface-card lg:col-span-6 bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
+                    <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-rose-500 mb-3">Perbandingan Total Stok Wet Ayam (Kg) per Shift</h2>
                     <div class="relative h-[220px]">
                         <canvas id="chartWetShift"></canvas>
                     </div>
                 </div>
-                <div class="lg:col-span-6 bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
-                    <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-emerald-400 mb-3">Tren Persentase Occupancy (%) Shift 1 – 3</h2>
+                <div class="surface-card lg:col-span-6 bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
+                    <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-emerald-500 mb-3">Tren Persentase Occupancy (%) Shift 1 – 3</h2>
                     <div class="relative h-[220px]">
                         <canvas id="chartOccupancy"></canvas>
                     </div>
                 </div>
             </div>
 
-            <!-- TABEL WET AYAM -->
-            <div class="bg-white text-black rounded-2xl overflow-hidden border-2 border-slate-800 shadow-2xl overflow-x-auto print-card">
-                <table class="w-full border-collapse text-xs sm:text-sm min-w-[720px]">
+            <!-- TABEL WET AYAM (MODERN NON-EXCEL) -->
+            <div class="modern-table-wrap overflow-x-auto print-card">
+                <div class="modern-soft-bg px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <span id="shiftLabelAyam" class="px-2.5 py-1 rounded-lg bg-[#800000] text-white text-[11px] font-black uppercase tracking-wider">SHIFT 1</span>
+                        <h3 class="modern-text-primary text-xs sm:text-sm font-extrabold text-white uppercase">Stok Wet Ayam (Chilled &amp; Frozen)</h3>
+                    </div>
+                    <span class="text-[11px] text-slate-400 font-medium">Satuan: Kilogram (Kg)</span>
+                </div>
+                <table class="modern-table text-xs sm:text-sm min-w-[720px]">
                     <thead>
-                        <tr class="border-b-2 border-black font-black uppercase text-center">
-                            <th rowspan="2" id="shiftLabelAyam" class="w-28 bg-[#800000] text-white border-r-2 border-black text-base tracking-wider">SHIFT 1</th>
-                            <th rowspan="2" class="border-r border-black px-3 py-2 text-center bg-white">NAMA ITEM</th>
-                            <th rowspan="2" class="w-24 border-r border-black px-2 py-2 bg-white">SATUAN</th>
-                            <th colspan="4" class="border-r border-black py-1.5 bg-white border-b border-black">QTY</th>
-                            <th rowspan="2" class="w-32 bg-[#FFF2CC] px-2 py-2">Total Qty</th>
-                        </tr>
-                        <tr class="border-b-2 border-black font-black uppercase text-center bg-white">
-                            <th class="w-28 border-r border-black py-1">READY</th>
-                            <th class="w-24 border-r border-black py-1">BEKU</th>
-                            <th class="w-24 border-r border-black py-1">HOLD</th>
-                            <th class="w-24 border-r border-black py-1">WASTE</th>
+                        <tr class="uppercase text-[11px]">
+                            <th class="px-4 py-3 text-left">Nama Item</th>
+                            <th class="w-24 px-3 py-3 text-center">Satuan</th>
+                            <th class="w-28 px-3 py-3 text-right">Ready</th>
+                            <th class="w-24 px-3 py-3 text-right">Beku</th>
+                            <th class="w-24 px-3 py-3 text-right">Hold</th>
+                            <th class="w-24 px-3 py-3 text-right">Waste</th>
+                            <th class="w-32 px-4 py-3 text-right">Total Qty</th>
                         </tr>
                     </thead>
-                    <tbody id="wetAyamBody" class="divide-y divide-black"></tbody>
+                    <tbody id="wetAyamBody"></tbody>
                 </table>
             </div>
 
-            <!-- TABEL WET SAYUR -->
-            <div class="bg-white text-black rounded-2xl overflow-hidden border-2 border-slate-800 shadow-2xl overflow-x-auto print-card">
-                <table class="w-full border-collapse text-xs sm:text-sm min-w-[720px]">
+            <!-- TABEL WET SAYUR (MODERN NON-EXCEL) -->
+            <div class="modern-table-wrap overflow-x-auto print-card">
+                <div class="modern-soft-bg px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <span id="shiftLabelSayur" class="px-2.5 py-1 rounded-lg bg-[#800000] text-white text-[11px] font-black uppercase tracking-wider">SHIFT 1</span>
+                        <h3 class="modern-text-primary text-xs sm:text-sm font-extrabold text-white uppercase">Stok Wet Sayur &amp; Bahan Pendukung</h3>
+                    </div>
+                    <span class="text-[11px] text-slate-400 font-medium">Summary Shift Aktif</span>
+                </div>
+                <table class="modern-table text-xs sm:text-sm min-w-[720px]">
                     <thead>
-                        <tr class="border-b-2 border-black font-black uppercase text-center">
-                            <th rowspan="2" id="shiftLabelSayur" class="w-28 bg-[#800000] text-white border-r-2 border-black text-base tracking-wider">SHIFT 1</th>
-                            <th rowspan="2" class="border-r border-black px-3 py-2 text-center bg-white">NAMA ITEM</th>
-                            <th rowspan="2" class="w-24 border-r border-black px-2 py-2 bg-white">SATUAN</th>
-                            <th colspan="3" class="border-r border-black py-1.5 bg-white border-b border-black">QTY</th>
-                            <th rowspan="2" class="w-32 bg-[#FFF2CC] px-2 py-2">Total Qty</th>
-                        </tr>
-                        <tr class="border-b-2 border-black font-black uppercase text-center bg-white">
-                            <th class="w-28 border-r border-black py-1">READY</th>
-                            <th class="w-24 border-r border-black py-1">HOLD</th>
-                            <th class="w-28 border-r border-black py-1">WASTE</th>
+                        <tr class="uppercase text-[11px]">
+                            <th class="px-4 py-3 text-left">Nama Item</th>
+                            <th class="w-24 px-3 py-3 text-center">Satuan</th>
+                            <th class="w-28 px-3 py-3 text-right">Ready</th>
+                            <th class="w-24 px-3 py-3 text-right">Hold</th>
+                            <th class="w-28 px-3 py-3 text-right">Waste</th>
+                            <th class="w-32 px-4 py-3 text-right">Total Qty</th>
                         </tr>
                     </thead>
-                    <tbody id="wetSayurBody" class="divide-y divide-black"></tbody>
+                    <tbody id="wetSayurBody"></tbody>
                 </table>
             </div>
 
-            <!-- TABEL OCCUPANCY -->
-            <div class="max-w-3xl bg-white text-black rounded-2xl overflow-hidden border-2 border-slate-800 shadow-2xl print-card">
-                <div class="bg-slate-100 border-b border-black px-3 py-1.5 text-xs font-extrabold font-mono" id="occDateHeader">15/12/2026</div>
-                <table class="w-full border-collapse text-xs sm:text-sm">
+            <!-- TABEL OCCUPANCY (MODERN NON-EXCEL) -->
+            <div class="max-w-3xl modern-table-wrap overflow-x-auto print-card">
+                <div class="modern-soft-bg px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+                    <h3 class="modern-text-primary text-xs sm:text-sm font-extrabold text-white uppercase">Occupancy Gudang per Shift</h3>
+                    <span class="text-xs font-extrabold font-mono text-amber-500" id="occDateHeader">15/12/2026</span>
+                </div>
+                <table class="modern-table text-xs sm:text-sm">
                     <thead>
-                        <tr class="border-b-2 border-black font-black text-center">
-                            <th class="w-[46%] border-r border-black px-3 py-2 text-base uppercase">OCCUPANCY</th>
-                            <th class="w-[18%] bg-[#C00000] text-white border-r border-black py-2">Shift 1</th>
-                            <th class="w-[18%] bg-[#0000FF] text-white border-r border-black py-2">Shift 2</th>
-                            <th class="w-[18%] bg-[#70AD47] text-white py-2">Shift 3</th>
+                        <tr class="text-[11px] uppercase">
+                            <th class="w-[46%] px-4 py-3 text-left">Parameter / Item</th>
+                            <th class="w-[18%] px-3 py-3 text-center text-rose-400">Shift 1</th>
+                            <th class="w-[18%] px-3 py-3 text-center text-blue-400">Shift 2</th>
+                            <th class="w-[18%] px-3 py-3 text-center text-emerald-400">Shift 3</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-black font-semibold">
-                        <tr><td class="border-r border-black px-3 py-1.5">Ayam Dada Fillet Chilled - Cp</td><td class="border-r border-black text-center font-mono">19</td><td class="border-r border-black text-center font-mono">25</td><td class="text-center font-mono">20</td></tr>
-                        <tr><td class="border-r border-black px-3 py-1.5">Ayam Paha Fillet Chilled - Cp</td><td class="border-r border-black text-center font-mono">18</td><td class="border-r border-black text-center font-mono">16</td><td class="text-center font-mono">12</td></tr>
-                        <tr><td class="border-r border-black px-3 py-1.5">Bawang Bombay - Cp</td><td class="border-r border-black text-center font-mono">1</td><td class="border-r border-black text-center font-mono">3</td><td class="text-center font-mono">2</td></tr>
-                        <tr><td class="border-r border-black px-3 py-1.5">Bawang Putih - Cp</td><td class="border-r border-black text-center font-mono">1</td><td class="border-r border-black text-center font-mono">2</td><td class="text-center font-mono">2</td></tr>
-                        <tr><td class="border-r border-black px-3 py-1.5">Wortel - Cp</td><td class="border-r border-black text-center font-mono">1</td><td class="border-r border-black text-center font-mono">2</td><td class="text-center font-mono">2</td></tr>
-                        <tr class="bg-slate-50 font-bold"><td class="border-r border-black px-3 py-1.5">TOTAL MEAT</td><td class="border-r border-black text-center font-mono">37</td><td class="border-r border-black text-center font-mono">41</td><td class="text-center font-mono">32</td></tr>
-                        <tr class="bg-slate-50 font-bold"><td class="border-r border-black px-3 py-1.5">TOTAL SAYUR</td><td class="border-r border-black text-center font-mono">3</td><td class="border-r border-black text-center font-mono">7</td><td class="text-center font-mono">6</td></tr>
-                        <tr class="font-black"><td class="border-r border-black px-3 py-1.5">OCCUPANCY MEAT</td><td class="border-r border-black text-center font-mono">42,05%</td><td class="border-r border-black text-center font-mono">46,59%</td><td class="text-center font-mono">36,36%</td></tr>
-                        <tr class="font-black"><td class="border-r border-black px-3 py-1.5">OCCUPANCY SAYUR</td><td class="border-r border-black text-center font-mono">7,89%</td><td class="border-r border-black text-center font-mono">18,42%</td><td class="text-center font-mono">15,79%</td></tr>
-                        <tr class="bg-amber-50 font-black"><td class="border-r border-black px-3 py-1.5">OCCUPANCY TOTAL</td><td class="border-r border-black text-center font-mono">45,45%</td><td class="border-r border-black text-center font-mono">54,55%</td><td class="text-center font-mono">43,18%</td></tr>
+                    <tbody class="font-medium">
+                        <tr><td class="px-4 py-2.5 modern-text-primary">Ayam Dada Fillet Chilled - Cp</td><td class="px-3 py-2.5 text-center font-mono">19</td><td class="px-3 py-2.5 text-center font-mono">25</td><td class="px-3 py-2.5 text-center font-mono">20</td></tr>
+                        <tr><td class="px-4 py-2.5 modern-text-primary">Ayam Paha Fillet Chilled - Cp</td><td class="px-3 py-2.5 text-center font-mono">18</td><td class="px-3 py-2.5 text-center font-mono">16</td><td class="px-3 py-2.5 text-center font-mono">12</td></tr>
+                        <tr><td class="px-4 py-2.5 modern-text-primary">Bawang Bombay - Cp</td><td class="px-3 py-2.5 text-center font-mono">1</td><td class="px-3 py-2.5 text-center font-mono">3</td><td class="px-3 py-2.5 text-center font-mono">2</td></tr>
+                        <tr><td class="px-4 py-2.5 modern-text-primary">Bawang Putih - Cp</td><td class="px-3 py-2.5 text-center font-mono">1</td><td class="px-3 py-2.5 text-center font-mono">2</td><td class="px-3 py-2.5 text-center font-mono">2</td></tr>
+                        <tr><td class="px-4 py-2.5 modern-text-primary">Wortel - Cp</td><td class="px-3 py-2.5 text-center font-mono">1</td><td class="px-3 py-2.5 text-center font-mono">2</td><td class="px-3 py-2.5 text-center font-mono">2</td></tr>
+                        <tr class="modern-soft-bg font-bold"><td class="px-4 py-2.5 modern-text-primary">TOTAL MEAT</td><td class="px-3 py-2.5 text-center font-mono">37</td><td class="px-3 py-2.5 text-center font-mono">41</td><td class="px-3 py-2.5 text-center font-mono">32</td></tr>
+                        <tr class="modern-soft-bg font-bold"><td class="px-4 py-2.5 modern-text-primary">TOTAL SAYUR</td><td class="px-3 py-2.5 text-center font-mono">3</td><td class="px-3 py-2.5 text-center font-mono">7</td><td class="px-3 py-2.5 text-center font-mono">6</td></tr>
+                        <tr class="font-bold"><td class="px-4 py-2.5 modern-text-primary">OCCUPANCY MEAT</td><td class="px-3 py-2.5 text-center font-mono">42,05%</td><td class="px-3 py-2.5 text-center font-mono">46,59%</td><td class="px-3 py-2.5 text-center font-mono">36,36%</td></tr>
+                        <tr class="font-bold"><td class="px-4 py-2.5 modern-text-primary">OCCUPANCY SAYUR</td><td class="px-3 py-2.5 text-center font-mono">7,89%</td><td class="px-3 py-2.5 text-center font-mono">18,42%</td><td class="px-3 py-2.5 text-center font-mono">15,79%</td></tr>
+                        <tr class="modern-stock-row font-black"><td class="px-4 py-3 modern-text-primary">OCCUPANCY TOTAL</td><td class="px-3 py-3 text-center font-mono text-amber-500">45,45%</td><td class="px-3 py-3 text-center font-mono text-amber-500">54,55%</td><td class="px-3 py-3 text-center font-mono text-amber-500">43,18%</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -277,37 +433,42 @@
         <!-- ===================================================================== -->
         <section id="view-fefo" class="space-y-5 hidden">
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 no-print">
-                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
+                <div class="surface-card bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
                     <span class="text-[11px] font-bold uppercase text-slate-400">Total Batch FEFO</span>
-                    <div class="mt-2 flex items-baseline gap-2"><span id="kpiFefoTotal" class="text-2xl sm:text-3xl font-black text-white font-mono">0</span><span class="text-xs text-slate-400">Entri</span></div>
+                    <div class="mt-2 flex items-baseline gap-2"><span id="kpiFefoTotal" class="modern-text-primary text-2xl sm:text-3xl font-black text-white font-mono">0</span><span class="text-xs text-slate-400">Entri</span></div>
                 </div>
-                <div class="bg-slate-900/90 border border-rose-500/30 rounded-2xl p-4">
-                    <span class="text-[11px] font-bold uppercase text-rose-400">Prioritas Kritis</span>
-                    <div class="mt-2 flex items-baseline gap-2"><span id="kpiFefoKritis" class="text-2xl sm:text-3xl font-black text-rose-400 font-mono">0</span><span class="text-xs text-slate-400">Exp Apr 2026</span></div>
+                <div class="surface-card bg-slate-900/90 border border-rose-500/30 rounded-2xl p-4">
+                    <span class="text-[11px] font-bold uppercase text-rose-500">Prioritas Kritis</span>
+                    <div class="mt-2 flex items-baseline gap-2"><span id="kpiFefoKritis" class="text-2xl sm:text-3xl font-black text-rose-500 font-mono">0</span><span class="text-xs text-slate-400">Exp Apr 2026</span></div>
                 </div>
-                <div class="bg-slate-900/90 border border-emerald-500/30 rounded-2xl p-4">
-                    <span class="text-[11px] font-bold uppercase text-emerald-400">Batch Aman</span>
-                    <div class="mt-2 flex items-baseline gap-2"><span id="kpiFefoAman" class="text-2xl sm:text-3xl font-black text-emerald-400 font-mono">0</span><span class="text-xs text-slate-400">&gt; 6 Bulan</span></div>
+                <div class="surface-card bg-slate-900/90 border border-emerald-500/30 rounded-2xl p-4">
+                    <span class="text-[11px] font-bold uppercase text-emerald-500">Batch Aman</span>
+                    <div class="mt-2 flex items-baseline gap-2"><span id="kpiFefoAman" class="text-2xl sm:text-3xl font-black text-emerald-500 font-mono">0</span><span class="text-xs text-slate-400">&gt; 6 Bulan</span></div>
                 </div>
-                <div class="bg-slate-900/90 border border-amber-500/30 rounded-2xl p-4">
-                    <span class="text-[11px] font-bold uppercase text-amber-400">Total Incoming SO</span>
-                    <div class="mt-2 flex items-baseline gap-2"><span id="kpiFefoSo" class="text-2xl sm:text-3xl font-black text-amber-300 font-mono">0</span><span class="text-xs text-slate-400">Jadwal</span></div>
+                <div class="surface-card bg-slate-900/90 border border-amber-500/30 rounded-2xl p-4">
+                    <span class="text-[11px] font-bold uppercase text-amber-500">Total Incoming SO</span>
+                    <div class="mt-2 flex items-baseline gap-2"><span id="kpiFefoSo" class="text-2xl sm:text-3xl font-black text-amber-500 font-mono">0</span><span class="text-xs text-slate-400">Jadwal</span></div>
                 </div>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 no-print">
-                <div class="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
-                    <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-sky-400 mb-3">Distribusi Status Kedaluwarsa Batch</h2>
+                <div class="surface-card lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
+                    <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-sky-500 mb-3">Distribusi Status Kedaluwarsa Batch</h2>
                     <div class="relative h-[200px]"><canvas id="chartFefoStatus"></canvas></div>
                 </div>
-                <div class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
+                <div class="surface-card lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
                     <div>
-                        <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-400 mb-1">Filter Prioritas FEFO</h2>
+                        <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-500 mb-1">Filter Prioritas FEFO</h2>
                         <p class="text-xs text-slate-400 mb-3">Cari item atau saring status batch untuk mempercepat pengambilan stok kritis.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2.5">
-                        <input id="fefoSearch" type="text" oninput="renderFefo()" placeholder="Cari nama material atau tanggal..." class="flex-1 min-w-[200px] bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2 text-xs text-white outline-none">
-                        <div class="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 text-[11px] font-bold">
+                        <div class="modern-soft-bg flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 text-[11px] font-bold">
+                            <button onclick="setGlobalShift(1)" id="fefoShift1" class="px-2.5 py-1.5 rounded-lg bg-[#800000] text-white">S1</button>
+                            <button onclick="setGlobalShift(2)" id="fefoShift2" class="px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-white">S2</button>
+                            <button onclick="setGlobalShift(3)" id="fefoShift3" class="px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-white">S3</button>
+                        </div>
+                        <input id="fefoSearch" type="text" oninput="renderFefo()" placeholder="Cari nama material atau tanggal..." class="surface-input flex-1 min-w-[200px] bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2 text-xs text-white outline-none">
+                        <div class="modern-soft-bg flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 text-[11px] font-bold">
                             <button onclick="setFefoFilter('all')" id="fefoFltAll" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950">Semua</button>
                             <button onclick="setFefoFilter('kritis')" id="fefoFltKritis" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white">Kritis</button>
                             <button onclick="setFefoFilter('aman')" id="fefoFltAman" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white">Aman</button>
@@ -317,25 +478,25 @@
             </div>
 
             <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
-                <div class="bg-white text-black rounded-2xl overflow-hidden border-2 border-slate-800 shadow-2xl print-card">
-                    <div class="bg-[#0F172A] text-white px-4 py-2 text-xs font-extrabold uppercase tracking-wider flex justify-between no-print">
-                        <span>Jadwal Permintaan &amp; Expired</span><span class="text-sky-400 font-mono">FEFO Priority</span>
+                <div class="modern-table-wrap print-card">
+                    <div class="modern-soft-bg px-4 py-3 border-b border-slate-800 text-xs font-extrabold uppercase tracking-wider flex justify-between no-print">
+                        <span class="modern-text-primary">Jadwal Permintaan &amp; Expired</span><span class="text-sky-500 font-mono">FEFO Priority</span>
                     </div>
                     <div class="overflow-x-auto">
-                        <table class="w-full border-collapse text-xs">
-                            <thead><tr class="bg-[#E9EDF4] border-b-2 border-black font-black italic uppercase"><th class="px-3 py-2.5 border-r border-slate-300">TANGGAL PERMINTAAN</th><th class="px-3 py-2.5 border-r border-slate-300">MATERIAL</th><th class="px-3 py-2.5">EXPIRED</th></tr></thead>
-                            <tbody id="fefoLeftBody" class="divide-y divide-slate-300"></tbody>
+                        <table class="modern-table text-xs">
+                            <thead><tr class="uppercase text-[11px]"><th class="px-4 py-3 text-left">Tanggal Permintaan</th><th class="px-4 py-3 text-left">Material</th><th class="px-4 py-3 text-right">Expired</th></tr></thead>
+                            <tbody id="fefoLeftBody"></tbody>
                         </table>
                     </div>
                 </div>
-                <div class="bg-white text-black rounded-2xl overflow-hidden border-2 border-slate-800 shadow-2xl print-card">
-                    <div class="bg-[#0F172A] text-white px-4 py-2 text-xs font-extrabold uppercase tracking-wider flex justify-between no-print">
-                        <span>Jadwal SO &amp; Tanggal Incoming</span><span class="text-amber-400 font-mono">Incoming Trace</span>
+                <div class="modern-table-wrap print-card">
+                    <div class="modern-soft-bg px-4 py-3 border-b border-slate-800 text-xs font-extrabold uppercase tracking-wider flex justify-between no-print">
+                        <span class="modern-text-primary">Jadwal SO &amp; Tanggal Incoming</span><span class="text-amber-500 font-mono">Incoming Trace</span>
                     </div>
                     <div class="overflow-x-auto">
-                        <table class="w-full border-collapse text-xs">
-                            <thead><tr class="bg-[#E9EDF4] border-b-2 border-black font-black uppercase"><th class="px-3 py-2.5 border-r border-slate-300">TANGGAL SO</th><th class="px-3 py-2.5 border-r border-slate-300">MATERIAL</th><th class="px-3 py-2.5">TANGGAL INCOMING</th></tr></thead>
-                            <tbody id="fefoRightBody" class="divide-y divide-slate-300"></tbody>
+                        <table class="modern-table text-xs">
+                            <thead><tr class="uppercase text-[11px]"><th class="px-4 py-3 text-left">Tanggal SO</th><th class="px-4 py-3 text-left">Material</th><th class="px-4 py-3 text-right">Tanggal Incoming</th></tr></thead>
+                            <tbody id="fefoRightBody"></tbody>
                         </table>
                     </div>
                 </div>
@@ -347,54 +508,57 @@
         <!-- ===================================================================== -->
         <section id="view-card-wet" class="space-y-5 hidden">
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 no-print">
-                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
+                <div class="surface-card bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
                     <span class="text-[11px] font-bold uppercase text-slate-400">Total Item Dipantau</span>
-                    <div class="mt-2 flex items-baseline gap-2"><span id="kpiTotalItems" class="text-2xl sm:text-3xl font-black text-white font-mono">0</span><span class="text-xs text-slate-400">SKU Aktif</span></div>
+                    <div class="mt-2 flex items-baseline gap-2"><span id="kpiTotalItems" class="modern-text-primary text-2xl sm:text-3xl font-black text-white font-mono">0</span><span class="text-xs text-slate-400">SKU Aktif</span></div>
                 </div>
-                <div class="bg-slate-900/90 border border-emerald-500/30 rounded-2xl p-4">
-                    <span class="text-[11px] font-bold uppercase text-emerald-400">Total Inbound (IN)</span>
-                    <div class="mt-2 flex items-baseline gap-1.5"><span id="kpiTotalIn" class="text-2xl sm:text-3xl font-black text-emerald-400 font-mono">0</span><span class="text-xs text-slate-400">Kg</span></div>
+                <div class="surface-card bg-slate-900/90 border border-emerald-500/30 rounded-2xl p-4">
+                    <span class="text-[11px] font-bold uppercase text-emerald-500">Total Inbound (IN)</span>
+                    <div class="mt-2 flex items-baseline gap-1.5"><span id="kpiTotalIn" class="text-2xl sm:text-3xl font-black text-emerald-500 font-mono">0</span><span class="text-xs text-slate-400">Kg</span></div>
                 </div>
-                <div class="bg-slate-900/90 border border-rose-500/30 rounded-2xl p-4">
-                    <span class="text-[11px] font-bold uppercase text-rose-400">Total Outbound (OUT)</span>
-                    <div class="mt-2 flex items-baseline gap-1.5"><span id="kpiTotalOut" class="text-2xl sm:text-3xl font-black text-rose-400 font-mono">0</span><span class="text-xs text-slate-400">Kg</span></div>
+                <div class="surface-card bg-slate-900/90 border border-rose-500/30 rounded-2xl p-4">
+                    <span class="text-[11px] font-bold uppercase text-rose-500">Total Outbound (OUT)</span>
+                    <div class="mt-2 flex items-baseline gap-1.5"><span id="kpiTotalOut" class="text-2xl sm:text-3xl font-black text-rose-500 font-mono">0</span><span class="text-xs text-slate-400">Kg</span></div>
                 </div>
-                <div class="bg-slate-900/90 border border-amber-500/40 rounded-2xl p-4">
-                    <span class="text-[11px] font-bold uppercase text-amber-400">Alert Stok Minus</span>
-                    <div class="mt-2 flex items-baseline gap-2"><span id="kpiMinusCount" class="text-2xl sm:text-3xl font-black text-amber-300 font-mono">0</span><span class="text-xs text-slate-400">Item</span></div>
+                <div class="surface-card bg-slate-900/90 border border-amber-500/40 rounded-2xl p-4">
+                    <span class="text-[11px] font-bold uppercase text-amber-500">Alert Stok Minus</span>
+                    <div class="mt-2 flex items-baseline gap-2"><span id="kpiMinusCount" class="text-2xl sm:text-3xl font-black text-amber-500 font-mono">0</span><span class="text-xs text-slate-400">Item</span></div>
                 </div>
             </div>
 
-            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 no-print">
-                <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-400 mb-3">Analisa Tren Saldo Akhir (Running Stock)</h2>
+            <div class="surface-card bg-slate-900/90 border border-slate-800 rounded-2xl p-4 no-print">
+                <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-500 mb-3">Analisa Tren Saldo Akhir (Running Stock)</h2>
                 <div class="relative h-[240px]"><canvas id="chartRunningStock"></canvas></div>
             </div>
 
-            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 no-print">
-                <input id="cardSearchInput" type="text" oninput="renderCardWet()" placeholder="Cari nama item raw material..." class="flex-1 min-w-[220px] max-w-sm bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2 text-xs text-white outline-none">
-                <div class="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 text-[11px] font-bold">
+            <div class="surface-card bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 no-print">
+                <div class="flex flex-wrap items-center gap-2.5 flex-1">
+                    <div class="modern-soft-bg flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 text-[11px] font-bold">
+                        <button onclick="setGlobalShift(1)" id="cardShift1" class="px-2.5 py-1.5 rounded-lg bg-[#800000] text-white">Shift 1</button>
+                        <button onclick="setGlobalShift(2)" id="cardShift2" class="px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-white">Shift 2</button>
+                        <button onclick="setGlobalShift(3)" id="cardShift3" class="px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-white">Shift 3</button>
+                    </div>
+                    <input id="cardSearchInput" type="text" oninput="renderCardWet()" placeholder="Cari nama item raw material..." class="surface-input flex-1 min-w-[220px] max-w-sm bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2 text-xs text-white outline-none">
+                </div>
+                <div class="modern-soft-bg flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 text-[11px] font-bold">
                     <button onclick="setFilterStatus('all')" id="fltAll" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950">Semua</button>
                     <button onclick="setFilterStatus('safe')" id="fltSafe" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white">Stok Aman</button>
                     <button onclick="setFilterStatus('minus')" id="fltMinus" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white">Stok Minus</button>
                 </div>
             </div>
 
-            <div class="bg-white text-black rounded-2xl overflow-hidden border-2 border-slate-800 shadow-2xl overflow-x-auto print-card">
-                <table class="w-full border-collapse text-xs sm:text-sm min-w-[920px]">
+            <div class="modern-table-wrap overflow-x-auto print-card">
+                <table class="modern-table text-xs sm:text-sm min-w-[920px]">
                     <thead>
-                        <tr class="border-b-2 border-black font-black text-center uppercase">
-                            <th rowspan="2" class="bg-[#C9E8D9] border-r border-black px-3.5 py-2.5 w-60 text-left">Nama Item</th>
-                            <th rowspan="2" class="bg-[#C9E8D9] border-r border-black px-2 py-2.5 w-20">Satuan</th>
-                            <th rowspan="2" class="bg-slate-100 border-r-2 border-black px-2 py-2.5 w-24">Kategori</th>
-                            <th rowspan="2" class="bg-slate-100 border-r border-black px-3 py-2.5 w-28">Saldo Awal</th>
-                            <th colspan="3" class="bg-slate-200 border-r border-black px-2 py-1.5 border-b border-black">01-April-2026</th>
-                            <th class="bg-slate-200 px-2 py-1.5 border-b border-black">02-April-2026</th>
-                        </tr>
-                        <tr class="bg-slate-100 border-b-2 border-black font-black text-center text-xs">
-                            <th class="border-r border-black py-1.5 w-28">Shift 1</th>
-                            <th class="border-r border-black py-1.5 w-28">Shift 2</th>
-                            <th class="border-r border-black py-1.5 w-28">Shift 3</th>
-                            <th class="py-1.5 w-28">Shift 1</th>
+                        <tr class="text-[11px] uppercase">
+                            <th class="px-4 py-3.5 text-left w-64">Nama Item</th>
+                            <th class="px-3 py-3.5 text-center w-20">Satuan</th>
+                            <th class="px-3 py-3.5 text-center w-24">Mutasi</th>
+                            <th class="px-3 py-3.5 text-right w-28">Saldo Awal</th>
+                            <th class="px-3 py-3.5 text-right w-28">01 Apr S1</th>
+                            <th class="px-3 py-3.5 text-right w-28">01 Apr S2</th>
+                            <th class="px-3 py-3.5 text-right w-28">01 Apr S3</th>
+                            <th class="px-4 py-3.5 text-right w-28">02 Apr S1</th>
                         </tr>
                     </thead>
                     <tbody id="cardWetBody"></tbody>
@@ -479,44 +643,99 @@
             }
         };
 
-        const fefoLeft = [
-            { tgl: '31-Maret-2026', mat: 'Ayam Dada Fillet Chilled - Cp Total', exp: '', total: true },
-            { tgl: '31-Maret-2026', mat: 'Ayam Paha Fillet Chilled - Cp', exp: '2-Apr-2026' },
-            { tgl: '31-Maret-2026', mat: 'Ayam Paha Fillet Chilled - Cp', exp: '3-Apr-2026' },
-            { tgl: '31-Maret-2026', mat: 'Jamur Hitam (Shitake) Basah - Cp', exp: '' },
-            { tgl: '31-Maret-2026', mat: 'Udang Kupas - Cp (0,9 kg)', exp: '3-Mar-2027' },
-            { tgl: '31-Maret-2026', mat: 'Udang Kupas - Cp (0,9 kg)', exp: '5-Mar-2028' },
-            { tgl: '1-April-2026', mat: 'Ayam Dada Fillet Chilled - Cp Total', exp: '', total: true },
-            { tgl: '1-April-2026', mat: 'Ayam Paha Fillet Chilled - Cp', exp: '2-Apr-2026' },
-            { tgl: '1-April-2026', mat: 'Ayam Paha Fillet Chilled - Cp', exp: '3-Apr-2026' },
-            { tgl: '1-April-2026', mat: 'Ayam Paha Fillet Chilled - Cp', exp: '4-Apr-2026' },
-            { tgl: '1-April-2026', mat: 'Bawang Bombay - Cp', exp: '' },
-            { tgl: '1-April-2026', mat: 'Bawang Putih - Cp', exp: '' },
-            { tgl: '1-April-2026', mat: 'Jamur Hitam (Shitake) Basah - Cp', exp: '' },
-            { tgl: '1-April-2026', mat: 'Kulit Tahu Kecil - Cp', exp: '23-Nov-2026' },
-            { tgl: '1-April-2026', mat: 'Udang Kupas - Cp (0,9 kg)', exp: '3-Apr-2026' }
-        ];
+        const fefoByShift = {
+            1: {
+                left: [
+                    { tgl: '31-Maret-2026', mat: 'Ayam Dada Fillet Chilled - Cp Total', exp: '', total: true },
+                    { tgl: '31-Maret-2026', mat: 'Ayam Paha Fillet Chilled - Cp', exp: '2-Apr-2026' },
+                    { tgl: '31-Maret-2026', mat: 'Ayam Paha Fillet Chilled - Cp', exp: '3-Apr-2026' },
+                    { tgl: '31-Maret-2026', mat: 'Jamur Hitam (Shitake) Basah - Cp', exp: '' },
+                    { tgl: '31-Maret-2026', mat: 'Udang Kupas - Cp (0,9 kg)', exp: '3-Mar-2027' },
+                    { tgl: '1-April-2026', mat: 'Ayam Paha Fillet Chilled - Cp', exp: '2-Apr-2026' },
+                    { tgl: '1-April-2026', mat: 'Kulit Tahu Kecil - Cp', exp: '23-Nov-2026' },
+                    { tgl: '1-April-2026', mat: 'Udang Kupas - Cp (0,9 kg)', exp: '3-Apr-2026' }
+                ],
+                right: [
+                    { so: '19-Jul-2007', mat: 'Ayam Dada Fillet Chilled - Cp', inc: '30-Apr-2026', highlight: true },
+                    { so: '21-Jul-2007', mat: 'Ayam Paha Fillet Chilled - Cp', inc: '30-Apr-2026' },
+                    { so: '23-Jul-2007', mat: 'Udang Kupas - Cp (0,9 kg)', inc: '9-Apr-2026' },
+                    { so: '27-Jul-2007', mat: 'Kulit Tahu Kecil - Cp', inc: '10-Mar-2026' }
+                ]
+            },
+            2: {
+                left: [
+                    { tgl: '01-April-2026', mat: 'Ayam Dada Fillet Chilled - Cp Total', exp: '', total: true },
+                    { tgl: '01-April-2026', mat: 'Ayam Dada Fillet Chilled - Cp', exp: '4-Apr-2026' },
+                    { tgl: '01-April-2026', mat: 'Ayam Paha Fillet Frozen - Cp', exp: '12-Des-2026' },
+                    { tgl: '01-April-2026', mat: 'Bawang Bombay - Cp', exp: '18-Mei-2026' },
+                    { tgl: '02-April-2026', mat: 'Udang Kupas - Cp (1 kg)', exp: '20-Nov-2026' }
+                ],
+                right: [
+                    { so: '22-Jul-2007', mat: 'Ayam Dada Fillet Chilled - Cp', inc: '01-Apr-2026', highlight: true },
+                    { so: '24-Jul-2007', mat: 'Ayam Paha Fillet Frozen - Cp', inc: '02-Apr-2026' },
+                    { so: '28-Jul-2007', mat: 'Bawang Bombay - Cp', inc: '03-Apr-2026' }
+                ]
+            },
+            3: {
+                left: [
+                    { tgl: '02-April-2026', mat: 'Ayam Paha Fillet Chilled - Cp Total', exp: '', total: true },
+                    { tgl: '02-April-2026', mat: 'Ayam Dada Fillet Frozen - Cp', exp: '15-Jan-2027' },
+                    { tgl: '02-April-2026', mat: 'Wortel - Cp', exp: '6-Apr-2026' },
+                    { tgl: '02-April-2026', mat: 'Bawang Putih - Cp', exp: '25-Okt-2026' },
+                    { tgl: '02-April-2026', mat: 'Kulit Tahu Kecil - Cp', exp: '30-Nov-2026' }
+                ],
+                right: [
+                    { so: '25-Jul-2007', mat: 'Ayam Paha Fillet Chilled - Cp', inc: '02-Apr-2026', highlight: true },
+                    { so: '29-Jul-2007', mat: 'Wortel - Cp', inc: '01-Apr-2026' },
+                    { so: '30-Jul-2007', mat: 'Bawang Putih - Cp', inc: '02-Apr-2026' }
+                ]
+            }
+        };
 
-        const fefoRight = [
-            { so: '19-Jul-2007', mat: 'Ayam Dada Fillet Chilled - Cp', inc: '30-Apr-2026', highlight: true },
-            { so: '21-Jul-2007', mat: 'Ayam Paha Fillet Chilled - Cp', inc: '30-Apr-2026' },
-            { so: '23-Jul-2007', mat: 'Udang Kupas - Cp (0,9 kg)', inc: '9-Apr-2026' },
-            { so: '24-Jul-2007', mat: 'Udang Kupas - Cp (0,9 kg)', inc: '15-Mei-2026' },
-            { so: '25-Jul-2007', mat: 'Udang Kupas - Cp (0,9 kg)', inc: '20-Apr-2026' },
-            { so: '26-Jul-2007', mat: 'Udang Kupas - Cp (0,9 kg)', inc: '25-Apr-2026' },
-            { so: '27-Jul-2007', mat: 'Kulit Tahu Kecil - Cp', inc: '10-Mar-2026' },
-            { so: '28-Jul-2007', mat: 'Kulit Tahu Kecil - Cp', inc: '25-Apr-2026' },
-            { so: '29-Jul-2007', mat: 'Bawang Bombay - Cp', inc: '30-Mei-2026' },
-            { so: '30-Jul-2007', mat: 'Bawang Bombay - Cp', inc: '2-Mei-2026' }
-        ];
+        const cardItemsByShift = {
+            1: [
+                { nama: 'Ayam Dada Fillet Chilled - Cp', sat: 'Kg', saldo: 6151, in: [0, 17001, 5580, 2374], out: [2870, 3556, 12407, 3511] },
+                { nama: 'Ayam Dada Fillet Frozen - Cp', sat: 'Kg', saldo: 0, in: [0, 0, 0, 0], out: [0, 0, 0, 0] },
+                { nama: 'Ayam Paha Fillet Chilled - Cp', sat: 'Kg', saldo: 14942, in: [0, 4452, 2774, 972], out: [905, 1812, 5732, 910] },
+                { nama: 'Ayam Paha Fillet Frozen - Cp', sat: 'Kg', saldo: 0, in: [0, 0, 0, 0], out: [0, 0, 0, 0] },
+                { nama: 'Bawang Bombay - Cp', sat: 'Kg', saldo: 485, in: [0, 550, 0, 0], out: [384, 165.42, 22, 493] }
+            ],
+            2: [
+                { nama: 'Ayam Dada Fillet Chilled - Cp', sat: 'Kg', saldo: 8420, in: [12500, 6400, 4100, 3200], out: [4800, 5200, 6100, 2900] },
+                { nama: 'Ayam Dada Fillet Frozen - Cp', sat: 'Kg', saldo: 300, in: [120, 0, 0, 0], out: [80, 40, 0, 0] },
+                { nama: 'Ayam Paha Fillet Chilled - Cp', sat: 'Kg', saldo: 12100, in: [3800, 5200, 1900, 1400], out: [2100, 3200, 2800, 1600] },
+                { nama: 'Bawang Bombay - Cp', sat: 'Kg', saldo: 610, in: [420, 0, 250, 0], out: [180, 240, 150, 110] }
+            ],
+            3: [
+                { nama: 'Ayam Dada Fillet Chilled - Cp', sat: 'Kg', saldo: 9899, in: [4200, 8100, 2900, 1800], out: [3100, 4600, 3500, 2200] },
+                { nama: 'Ayam Paha Fillet Chilled - Cp', sat: 'Kg', saldo: 13719, in: [2400, 3100, 1800, 900], out: [2900, 2100, 2400, 1500] },
+                { nama: 'Wortel - Cp', sat: 'Kg', saldo: 390, in: [200, 0, 150, 0], out: [140, 180, 220, 260] },
+                { nama: 'Bawang Putih - Cp', sat: 'Kg', saldo: 340, in: [180, 0, 120, 0], out: [95, 110, 85, 70] }
+            ]
+        };
 
-        const cardItems = [
-            { nama: 'Ayam Dada Fillet Chilled - Cp', sat: 'Kg', saldo: 6151, in: [0, 17001, 5580, 2374], out: [2870, 3556, 12407, 3511] },
-            { nama: 'Ayam Dada Fillet Frozen - Cp', sat: 'Kg', saldo: 0, in: [0, 0, 0, 0], out: [0, 0, 0, 0] },
-            { nama: 'Ayam Paha Fillet Chilled - Cp', sat: 'Kg', saldo: 14942, in: [0, 4452, 2774, 972], out: [905, 1812, 5732, 910] },
-            { nama: 'Ayam Paha Fillet Frozen - Cp', sat: 'Kg', saldo: 0, in: [0, 0, 0, 0], out: [0, 0, 0, 0] },
-            { nama: 'Bawang Bombay - Cp', sat: 'Kg', saldo: 485, in: [0, 550, 0, 0], out: [384, 165.42, 22, 493] }
-        ];
+        let activeShift = 1;
+        let isLightMode = false;
+
+        function toggleTheme() {
+            isLightMode = !isLightMode;
+            document.body.classList.toggle('light-mode', isLightMode);
+            document.getElementById('themeIcon').textContent = isLightMode ? '🌙' : '☀️';
+            document.getElementById('themeLabel').textContent = isLightMode ? 'Dark Mode' : 'Light Mode';
+            // Refresh charts so legend/axis text adapts cleanly
+            renderMasterCharts();
+            renderWetCharts();
+            renderFefo();
+            renderCardWetChart();
+        }
+
+        function setGlobalShift(no) {
+            activeShift = no;
+            setShift(no);
+            renderFefo();
+            renderCardWet();
+            renderCardWetChart();
+        }
 
         // =====================================================================
         // NAVIGASI SUBMENU BAR
@@ -534,7 +753,7 @@
                 const tab = document.getElementById('tab-' + k);
                 tab.className = k === key
                     ? 'px-4 py-2 rounded-xl bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20 whitespace-nowrap transition flex items-center gap-1.5'
-                    : 'px-4 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white whitespace-nowrap transition flex items-center gap-1.5';
+                    : 'nav-pill-idle px-4 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white whitespace-nowrap transition flex items-center gap-1.5';
             });
             document.getElementById('pageTitle').textContent = submenuMeta[key].title;
             document.getElementById('pageSubtitle').textContent = submenuMeta[key].subtitle;
@@ -570,54 +789,61 @@
             document.getElementById('masterBody').innerHTML = masterData
                 .filter(d => (!cat || d.kategori === cat) && (d.nama.toLowerCase().includes(q) || d.kategori.toLowerCase().includes(q)))
                 .map(d => `
-                    <tr class="hover:bg-slate-900">
-                        <td class="px-3 py-2 border-r border-slate-800 text-slate-300 font-semibold">${d.ket}</td>
-                        <td class="px-2 py-2 border-r border-slate-800 text-center"><span class="px-2 py-0.5 rounded font-black text-[10px] ${catColor[d.kategori] || 'bg-slate-600'}">${d.kategori}</span></td>
-                        <td class="px-3 py-2 border-r border-slate-800 font-bold text-white">${d.nama}</td>
-                        <td class="px-2 py-2 border-r border-slate-800 text-center font-mono">${d.sat}</td>
-                        <td class="px-2 py-2 border-r border-slate-800 text-center text-slate-400">${d.s1}</td>
-                        <td class="px-2 py-2 border-r border-slate-800 text-center text-slate-200 font-semibold">${d.s2}</td>
-                        <td class="px-2 py-2 border-r border-slate-800 text-center text-slate-200 font-semibold">${d.s3}</td>
-                        <td class="px-2 py-2 border-r border-slate-800 text-center font-mono text-amber-300">${d.konv}</td>
-                        <td class="px-3 py-2 text-right font-mono font-extrabold text-sky-300">${d.pallet}</td>
+                    <tr>
+                        <td class="px-4 py-3 modern-text-muted text-slate-400 font-medium">${d.ket}</td>
+                        <td class="px-3 py-3 text-center"><span class="px-2.5 py-1 rounded-full font-bold text-[10px] tracking-wide ${catColor[d.kategori] || 'bg-slate-600'}">${d.kategori}</span></td>
+                        <td class="px-4 py-3 modern-text-primary font-bold text-white">${d.nama}</td>
+                        <td class="px-3 py-3 text-center font-mono text-slate-400">${d.sat}</td>
+                        <td class="px-3 py-3 text-center text-slate-400">${d.s1}</td>
+                        <td class="px-3 py-3 text-center modern-text-primary font-semibold">${d.s2}</td>
+                        <td class="px-3 py-3 text-center modern-text-primary font-semibold">${d.s3}</td>
+                        <td class="px-3 py-3 text-center font-mono font-bold text-amber-500">${d.konv}</td>
+                        <td class="px-4 py-3 text-right font-mono font-extrabold text-sky-500">${d.pallet}</td>
                     </tr>
                 `).join('');
         }
 
         function setShift(no) {
+            activeShift = no;
+            const shiftColors = { 1: 'bg-[#800000] border-red-400', 2: 'bg-blue-700 border-blue-400', 3: 'bg-emerald-700 border-emerald-400' };
             [1, 2, 3].forEach(i => {
                 document.getElementById('btnShift' + i).className = i === no
-                    ? 'px-4 py-2 rounded-xl bg-[#800000] text-white border border-red-400'
+                    ? `px-4 py-2 rounded-xl ${shiftColors[i]} text-white border`
                     : 'px-4 py-2 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700';
+                const fBtn = document.getElementById('fefoShift' + i);
+                if (fBtn) fBtn.className = i === no ? `px-2.5 py-1.5 rounded-lg ${shiftColors[i]} text-white` : 'px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-white';
+                const cBtn = document.getElementById('cardShift' + i);
+                if (cBtn) cBtn.className = i === no ? `px-2.5 py-1.5 rounded-lg ${shiftColors[i]} text-white` : 'px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-white';
             });
+            const headerBg = { 1: 'bg-[#800000]', 2: 'bg-blue-700', 3: 'bg-emerald-700' }[no];
+            document.getElementById('shiftLabelAyam').className = `px-2.5 py-1 rounded-lg ${headerBg} text-white text-[11px] font-black uppercase tracking-wider`;
+            document.getElementById('shiftLabelSayur').className = `px-2.5 py-1 rounded-lg ${headerBg} text-white text-[11px] font-black uppercase tracking-wider`;
             document.getElementById('shiftLabelAyam').textContent = 'SHIFT ' + no;
             document.getElementById('shiftLabelSayur').textContent = 'SHIFT ' + no;
 
             const d = shiftData[no];
-            document.getElementById('wetAyamBody').innerHTML = d.ayam.map((it, idx) => {
+            document.getElementById('wetAyamBody').innerHTML = d.ayam.map((it) => {
                 const total = parseFloat((it.ready + it.beku + it.hold + it.waste).toFixed(2));
                 return `<tr>
-                    ${idx === 0 ? `<td rowspan="${d.ayam.length}" class="bg-[#800000] border-r-2 border-black"></td>` : ''}
-                    <td class="border-r border-black px-3 py-1.5 font-semibold">${it.nama}</td>
-                    <td class="border-r border-black px-2 py-1.5 text-center">${it.sat}</td>
-                    <td class="border-r border-black px-2 py-1.5 text-right font-mono">${fmt(it.ready)}</td>
-                    <td class="border-r border-black px-2 py-1.5 text-right font-mono">${fmt(it.beku)}</td>
-                    <td class="border-r border-black px-2 py-1.5 text-right font-mono">${fmt(it.hold)}</td>
-                    <td class="border-r border-black px-2 py-1.5 text-right font-mono">${fmt(it.waste)}</td>
-                    <td class="bg-[#FFF2CC] px-2 py-1.5 text-right font-mono font-extrabold">${fmt(total)}</td>
+                    <td class="px-4 py-3 modern-text-primary font-semibold">${it.nama}</td>
+                    <td class="px-3 py-3 text-center"><span class="px-2 py-0.5 rounded-md modern-soft-bg bg-slate-800 text-[11px] font-mono text-slate-400">${it.sat}</span></td>
+                    <td class="px-3 py-3 text-right font-mono text-emerald-500 font-semibold">${fmt(it.ready)}</td>
+                    <td class="px-3 py-3 text-right font-mono text-sky-500">${fmt(it.beku)}</td>
+                    <td class="px-3 py-3 text-right font-mono text-amber-500">${fmt(it.hold)}</td>
+                    <td class="px-3 py-3 text-right font-mono text-rose-500">${fmt(it.waste)}</td>
+                    <td class="modern-total-cell px-4 py-3 text-right font-mono font-extrabold">${fmt(total)}</td>
                 </tr>`;
             }).join('');
 
-            document.getElementById('wetSayurBody').innerHTML = d.sayur.map((it, idx) => {
+            document.getElementById('wetSayurBody').innerHTML = d.sayur.map((it) => {
                 const total = parseFloat((it.ready + it.hold + it.waste).toFixed(2));
                 return `<tr>
-                    ${idx === 0 ? `<td rowspan="${d.sayur.length}" class="bg-[#800000] border-r-2 border-black"></td>` : ''}
-                    <td class="border-r border-black px-3 py-1.5 font-semibold">${it.nama}</td>
-                    <td class="border-r border-black px-2 py-1.5 text-center">${it.sat}</td>
-                    <td class="border-r border-black px-2 py-1.5 text-right font-mono">${fmt(it.ready)}</td>
-                    <td class="border-r border-black px-2 py-1.5 text-right font-mono">${fmt(it.hold)}</td>
-                    <td class="border-r border-black px-2 py-1.5 text-right font-mono">${fmt(it.waste)}</td>
-                    <td class="bg-[#FFF2CC] px-2 py-1.5 text-right font-mono font-extrabold">${fmt(total)}</td>
+                    <td class="px-4 py-3 modern-text-primary font-semibold">${it.nama}</td>
+                    <td class="px-3 py-3 text-center"><span class="px-2 py-0.5 rounded-md modern-soft-bg bg-slate-800 text-[11px] font-mono text-slate-400">${it.sat}</span></td>
+                    <td class="px-3 py-3 text-right font-mono text-emerald-500 font-semibold">${fmt(it.ready)}</td>
+                    <td class="px-3 py-3 text-right font-mono text-amber-500">${fmt(it.hold)}</td>
+                    <td class="px-3 py-3 text-right font-mono text-rose-500">${fmt(it.waste)}</td>
+                    <td class="modern-total-cell px-4 py-3 text-right font-mono font-extrabold">${fmt(total)}</td>
                 </tr>`;
             }).join('');
         }
@@ -644,16 +870,19 @@
         let chartFefoInstance = null;
         function renderFefo() {
             const q = (document.getElementById('fefoSearch').value || '').toLowerCase();
-            const kritisCount = fefoLeft.filter(r => r.exp && r.exp.includes('Apr-2026')).length;
-            const amanCount = fefoLeft.filter(r => r.exp && !r.exp.includes('Apr-2026')).length;
-            const tanpaExp = fefoLeft.length - kritisCount - amanCount;
+            const currentFefo = fefoByShift[activeShift] || fefoByShift[1];
+            const fefoLeftCur = currentFefo.left;
+            const fefoRightCur = currentFefo.right;
+            const kritisCount = fefoLeftCur.filter(r => r.exp && r.exp.includes('Apr-2026')).length;
+            const amanCount = fefoLeftCur.filter(r => r.exp && !r.exp.includes('Apr-2026')).length;
+            const tanpaExp = fefoLeftCur.length - kritisCount - amanCount;
 
-            document.getElementById('kpiFefoTotal').textContent = fefoLeft.length;
+            document.getElementById('kpiFefoTotal').textContent = fefoLeftCur.length;
             document.getElementById('kpiFefoKritis').textContent = kritisCount;
             document.getElementById('kpiFefoAman').textContent = amanCount;
-            document.getElementById('kpiFefoSo').textContent = fefoRight.length;
+            document.getElementById('kpiFefoSo').textContent = fefoRightCur.length;
 
-            document.getElementById('fefoLeftBody').innerHTML = fefoLeft
+            document.getElementById('fefoLeftBody').innerHTML = fefoLeftCur
                 .filter(r => {
                     const matchQ = r.mat.toLowerCase().includes(q) || r.tgl.toLowerCase().includes(q);
                     const isKritis = r.exp && r.exp.includes('Apr-2026');
@@ -668,19 +897,19 @@
                             ? `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-black text-[10px] mr-1">KRITIS</span><span class="font-mono font-bold text-rose-700">${r.exp}</span>`
                             : `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-black text-[10px] mr-1">AMAN</span><span class="font-mono font-semibold text-slate-900">${r.exp}</span>`;
                     }
-                    return `<tr class="hover:bg-sky-50 ${r.total ? 'bg-slate-100 font-bold' : ''}">
-                        <td class="px-3 py-1.5 border-r border-slate-300 text-right font-mono">${r.tgl}</td>
-                        <td class="px-3 py-1.5 border-r border-slate-300">${r.total ? '⊞' : '⊟'} ${r.mat}</td>
-                        <td class="px-3 py-1.5 text-right">${badge}</td>
+                    return `<tr class="${r.total ? 'modern-soft-bg font-bold' : ''}">
+                        <td class="px-4 py-2.5 text-left font-mono modern-text-muted text-slate-400">${r.tgl}</td>
+                        <td class="px-4 py-2.5 modern-text-primary">${r.total ? '⊞' : '⊟'} ${r.mat}</td>
+                        <td class="px-4 py-2.5 text-right">${badge}</td>
                     </tr>`;
                 }).join('');
 
-            document.getElementById('fefoRightBody').innerHTML = fefoRight
+            document.getElementById('fefoRightBody').innerHTML = fefoRightCur
                 .filter(r => r.mat.toLowerCase().includes(q) || r.so.toLowerCase().includes(q))
-                .map(r => `<tr class="hover:bg-sky-50 ${r.highlight ? 'bg-[#E9EDF4] italic font-semibold' : ''}">
-                    <td class="px-3 py-1.5 border-r border-slate-300 text-right font-mono">${r.so}</td>
-                    <td class="px-3 py-1.5 border-r border-slate-300">⊟ ${r.mat}</td>
-                    <td class="px-3 py-1.5 text-right font-mono font-bold">${r.inc}</td>
+                .map(r => `<tr class="${r.highlight ? 'modern-soft-bg font-semibold' : ''}">
+                    <td class="px-4 py-2.5 text-left font-mono modern-text-muted text-slate-400">${r.so}</td>
+                    <td class="px-4 py-2.5 modern-text-primary">⊟ ${r.mat}</td>
+                    <td class="px-4 py-2.5 text-right font-mono font-bold text-amber-500">${r.inc}</td>
                 </tr>`).join('');
 
             if (typeof Chart !== 'undefined') {
@@ -719,18 +948,19 @@
 
         function renderCardWet() {
             const q = (document.getElementById('cardSearchInput').value || '').toLowerCase();
+            const currentCards = cardItemsByShift[activeShift] || cardItemsByShift[1];
             let totalIn = 0, totalOut = 0, minusItems = 0;
-            cardItems.forEach(it => {
+            currentCards.forEach(it => {
                 totalIn += it.in.reduce((a, b) => a + b, 0);
                 totalOut += it.out.reduce((a, b) => a + b, 0);
                 if (computeStocks(it).some(s => s < 0)) minusItems++;
             });
-            document.getElementById('kpiTotalItems').textContent = cardItems.length;
+            document.getElementById('kpiTotalItems').textContent = currentCards.length;
             document.getElementById('kpiTotalIn').textContent = fmt(totalIn);
             document.getElementById('kpiTotalOut').textContent = fmt(totalOut);
             document.getElementById('kpiMinusCount').textContent = minusItems;
 
-            const filtered = cardItems.filter(it => {
+            const filtered = currentCards.filter(it => {
                 const hasMinus = computeStocks(it).some(s => s < 0);
                 return it.nama.toLowerCase().includes(q) && (cardFilter === 'all' || (cardFilter === 'minus' && hasMinus) || (cardFilter === 'safe' && !hasMinus));
             });
@@ -739,25 +969,28 @@
                 const stocks = computeStocks(it);
                 const hasMinus = stocks.some(s => s < 0);
                 return `
-                    <tr class="border-b border-slate-300">
-                        <td rowspan="3" class="bg-[#C9E8D9] border-r border-black px-3.5 py-2.5 font-extrabold align-middle text-slate-900">
+                    <tr>
+                        <td rowspan="3" class="px-4 py-3 font-extrabold align-middle modern-text-primary">
                             <div>${it.nama}</div>
-                            ${hasMinus ? '<span class="mt-1 inline-block px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-black uppercase">⚠ Stok Minus</span>' : '<span class="mt-1 inline-block px-1.5 py-0.5 rounded bg-emerald-700/15 text-emerald-900 text-[10px] font-bold uppercase">✓ Aman</span>'}
+                            ${hasMinus
+                                ? '<span class="mt-1.5 inline-block px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-500 text-[10px] font-black uppercase">⚠ Stok Minus</span>'
+                                : '<span class="mt-1.5 inline-block px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-500 text-[10px] font-bold uppercase">✓ Aman</span>'
+                            }
                         </td>
-                        <td rowspan="3" class="bg-[#C9E8D9] border-r border-black px-2 py-2 text-center font-bold align-middle">${it.sat}</td>
-                        <td class="border-r-2 border-black px-2 py-1.5 font-bold text-emerald-700 bg-emerald-50/60">↓ IN</td>
-                        <td class="border-r border-slate-300 px-2 py-1.5 bg-slate-50/50"></td>
-                        ${it.in.map((v, i) => `<td class="${i < 3 ? 'border-r border-slate-300' : ''} px-2.5 py-1.5 text-right font-mono font-semibold text-emerald-800">${fmt(v)}</td>`).join('')}
+                        <td rowspan="3" class="px-3 py-2 text-center font-mono text-slate-400 align-middle">${it.sat}</td>
+                        <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-500 text-[10px] font-bold">↓ IN</span></td>
+                        <td class="px-3 py-2"></td>
+                        ${it.in.map(v => `<td class="px-3 py-2 text-right font-mono font-semibold text-emerald-500">${fmt(v)}</td>`).join('')}
                     </tr>
-                    <tr class="border-b border-slate-300">
-                        <td class="border-r-2 border-black px-2 py-1.5 font-bold text-rose-700 bg-rose-50/60">↑ OUT</td>
-                        <td class="border-r border-slate-300 px-2 py-1.5 bg-slate-50/50"></td>
-                        ${it.out.map((v, i) => `<td class="${i < 3 ? 'border-r border-slate-300' : ''} px-2.5 py-1.5 text-right font-mono font-semibold text-rose-800">${fmt(v)}</td>`).join('')}
+                    <tr>
+                        <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-500 text-[10px] font-bold">↑ OUT</span></td>
+                        <td class="px-3 py-2"></td>
+                        ${it.out.map(v => `<td class="px-3 py-2 text-right font-mono font-semibold text-rose-500">${fmt(v)}</td>`).join('')}
                     </tr>
-                    <tr class="border-b-2 border-black bg-[#FFF2CC] font-bold">
-                        <td class="border-r-2 border-black px-2 py-1.5 bg-amber-100 font-black uppercase text-[11px] text-slate-900">STOCK</td>
-                        <td class="border-r border-black px-2.5 py-1.5 text-right font-mono font-extrabold text-slate-900">${fmt(it.saldo)}</td>
-                        ${stocks.map((v, i) => `<td class="${i < 3 ? 'border-r border-black' : ''} px-2.5 py-1.5 text-right font-mono ${v < 0 ? 'bg-rose-600 text-white font-black' : 'text-slate-900 font-extrabold'}">${fmt(v)}</td>`).join('')}
+                    <tr class="modern-stock-row font-bold">
+                        <td class="px-3 py-2.5 text-center"><span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-500 text-[10px] font-black uppercase">Stock</span></td>
+                        <td class="px-3 py-2.5 text-right font-mono font-extrabold modern-text-primary">${fmt(it.saldo)}</td>
+                        ${stocks.map(v => `<td class="px-3 py-2.5 text-right font-mono ${v < 0 ? 'text-rose-500 font-black underline' : 'modern-text-primary font-extrabold'}">${fmt(v)}</td>`).join('')}
                     </tr>`;
             }).join('');
         }
@@ -767,8 +1000,19 @@
         // =====================================================================
         let chartKat = null, chartPal = null, chartWet = null, chartOcc = null, chartRun = null;
 
+        function chartTheme() {
+            return {
+                legendColor: isLightMode ? '#1E293B' : '#CBD5E1',
+                tickColor: isLightMode ? '#334155' : '#E2E8F0',
+                tickMuted: isLightMode ? '#475569' : '#94A3B8',
+                gridColor: isLightMode ? '#E2E8F0' : '#1E293B',
+                borderColor: isLightMode ? '#FFFFFF' : '#0F172A'
+            };
+        }
+
         function renderMasterCharts() {
             if (typeof Chart === 'undefined') return;
+            const ct = chartTheme();
             const cats = ['Chilled', 'Frozen', 'Sayur', 'Dry RM'];
             const ctxKat = document.getElementById('chartKategori');
             if (chartKat) chartKat.destroy();
@@ -776,9 +1020,9 @@
                 type: 'doughnut',
                 data: {
                     labels: cats,
-                    datasets: [{ data: cats.map(c => masterData.filter(d => d.kategori === c).length), backgroundColor: ['#22d3ee', '#3b82f6', '#10b981', '#a3e635'], borderColor: '#0f172a', borderWidth: 2 }]
+                    datasets: [{ data: cats.map(c => masterData.filter(d => d.kategori === c).length), backgroundColor: ['#22d3ee', '#3b82f6', '#10b981', '#a3e635'], borderColor: ct.borderColor, borderWidth: 2 }]
                 },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#cbd5e1', font: { size: 11 } } } } }
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: ct.legendColor, font: { size: 11 } } } } }
             });
 
             const ctxPal = document.getElementById('chartPallet');
@@ -792,8 +1036,59 @@
                 options: {
                     responsive: true, maintainAspectRatio: false,
                     plugins: { legend: { display: false } },
-                    scales: { x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } }, y: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } } }
+                    scales: { x: { ticks: { color: ct.tickMuted, font: { size: 10 } }, grid: { display: false } }, y: { ticks: { color: ct.tickMuted }, grid: { color: ct.gridColor } } }
                 }
+            });
+        }
+
+        function renderWetCharts() {
+            if (typeof Chart === 'undefined') return;
+            const ct = chartTheme();
+            const totalAyam = [1, 2, 3].map(s => shiftData[s].ayam.reduce((a, it) => a + it.ready + it.beku + it.hold + it.waste, 0));
+            const ctxW = document.getElementById('chartWetShift');
+            if (chartWet) chartWet.destroy();
+            chartWet = new Chart(ctxW, {
+                type: 'bar',
+                data: { labels: ['Shift 1', 'Shift 2', 'Shift 3'], datasets: [{ label: 'Total Wet Ayam (Kg)', data: totalAyam, backgroundColor: ['#b91c1c', '#1d4ed8', '#15803d'], borderRadius: 6 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: ct.tickColor }, grid: { display: false } }, y: { ticks: { color: ct.tickMuted }, grid: { color: ct.gridColor } } } }
+            });
+
+            const ctxO = document.getElementById('chartOccupancy');
+            if (chartOcc) chartOcc.destroy();
+            chartOcc = new Chart(ctxO, {
+                type: 'line',
+                data: {
+                    labels: ['Shift 1', 'Shift 2', 'Shift 3'],
+                    datasets: [
+                        { label: 'Occupancy Meat (%)', data: [42.05, 46.59, 36.36], borderColor: '#f87171', tension: 0.3 },
+                        { label: 'Occupancy Sayur (%)', data: [7.89, 18.42, 15.79], borderColor: '#34d399', tension: 0.3 },
+                        { label: 'Occupancy Total (%)', data: [45.45, 54.55, 43.18], borderColor: '#fbbf24', tension: 0.3, borderWidth: 3 }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: ct.legendColor, font: { size: 11 } } } }, scales: { x: { ticks: { color: ct.tickColor }, grid: { display: false } }, y: { ticks: { color: ct.tickMuted }, grid: { color: ct.gridColor } } } }
+            });
+        }
+
+        function renderCardWetChart() {
+            if (typeof Chart === 'undefined') return;
+            const ct = chartTheme();
+            const ctxR = document.getElementById('chartRunningStock');
+            if (chartRun) chartRun.destroy();
+            const colors = ['#38bdf8', '#fb7185', '#34d399', '#fbbf24'];
+            const currentCards = cardItemsByShift[activeShift] || cardItemsByShift[1];
+            chartRun = new Chart(ctxR, {
+                type: 'line',
+                data: {
+                    labels: ['Saldo Awal', '01 Apr S1', '01 Apr S2', '01 Apr S3', '02 Apr S1'],
+                    datasets: currentCards.filter(it => it.saldo > 0).map((it, idx) => ({
+                        label: it.nama,
+                        data: [it.saldo, ...computeStocks(it)],
+                        borderColor: colors[idx % colors.length],
+                        tension: 0.3,
+                        borderWidth: 2.5
+                    }))
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: ct.legendColor, font: { size: 11 } } } }, scales: { x: { ticks: { color: ct.tickColor }, grid: { display: false } }, y: { ticks: { color: ct.tickMuted }, grid: { color: ct.gridColor } } } }
             });
         }
 
@@ -829,11 +1124,12 @@
             const ctxR = document.getElementById('chartRunningStock');
             if (chartRun) chartRun.destroy();
             const colors = ['#38bdf8', '#fb7185', '#34d399', '#fbbf24'];
+            const currentCards = cardItemsByShift[activeShift] || cardItemsByShift[1];
             chartRun = new Chart(ctxR, {
                 type: 'line',
                 data: {
                     labels: ['Saldo Awal', '01 Apr S1', '01 Apr S2', '01 Apr S3', '02 Apr S1'],
-                    datasets: cardItems.filter(it => it.saldo > 0).map((it, idx) => ({
+                    datasets: currentCards.filter(it => it.saldo > 0).map((it, idx) => ({
                         label: it.nama,
                         data: [it.saldo, ...computeStocks(it)],
                         borderColor: colors[idx % colors.length],

@@ -1,1153 +1,674 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Raw Material Hub — Dashboard Terpadu CP3 Majalengka</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace']
-                    }
-                }
-            }
-        };
-    </script>
-    <style>
-        /* Modern UI Table & Light Mode Overrides */
-        body {
-            transition: background-color 0.25s ease, color 0.25s ease;
-        }
-        body.light-mode {
-            background-color: #F1F5F9 !important;
-            color: #0F172A !important;
-        }
-        body.light-mode header {
-            background-color: rgba(255, 255, 255, 0.92) !important;
-            border-color: #E2E8F0 !important;
-        }
-        body.light-mode #pageTitle {
-            color: #0F172A !important;
-        }
-        body.light-mode #pageSubtitle {
-            color: #64748B !important;
-        }
-        body.light-mode .surface-card {
-            background-color: #FFFFFF !important;
-            border-color: #E2E8F0 !important;
-            box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.06) !important;
-        }
-        body.light-mode .surface-input {
-            background-color: #F8FAFC !important;
-            border-color: #CBD5E1 !important;
-            color: #0F172A !important;
-        }
-        body.light-mode .nav-pill-idle {
-            background-color: #F1F5F9 !important;
-            color: #475569 !important;
-        }
-        body.light-mode .nav-pill-idle:hover {
-            background-color: #E2E8F0 !important;
-            color: #0F172A !important;
-        }
-        body.light-mode .modern-table-wrap {
-            background-color: #FFFFFF !important;
-            border-color: #E2E8F0 !important;
-            box-shadow: 0 8px 30px -6px rgba(15, 23, 42, 0.08) !important;
-        }
-        body.light-mode .modern-table thead tr {
-            background-color: #F8FAFC !important;
-            color: #475569 !important;
-            border-color: #E2E8F0 !important;
-        }
-        body.light-mode .modern-table tbody tr {
-            border-color: #F1F5F9 !important;
-            color: #1E293B !important;
-        }
-        body.light-mode .modern-table tbody tr:hover {
-            background-color: #F8FAFC !important;
-        }
-        body.light-mode .modern-text-primary {
-            color: #0F172A !important;
-        }
-        body.light-mode .modern-text-muted {
-            color: #64748B !important;
-        }
-        body.light-mode .modern-soft-bg {
-            background-color: #F8FAFC !important;
-            border-color: #E2E8F0 !important;
-        }
-        body.light-mode .modern-stock-row {
-            background-color: #FFFBEB !important;
-            color: #0F172A !important;
-        }
-        body.light-mode .modern-total-cell {
-            background-color: #FEF3C7 !important;
-            color: #92400E !important;
-        }
-        /* Fix invisible white text on buttons & badges in Light Mode */
-        body.light-mode #themeToggleBtn,
-        body.light-mode button[onclick="window.print()"] {
-            background-color: #FFFFFF !important;
-            color: #0F172A !important;
-            border-color: #CBD5E1 !important;
-        }
-        body.light-mode #themeToggleBtn:hover,
-        body.light-mode button[onclick="window.print()"]:hover {
-            background-color: #F1F5F9 !important;
-        }
-        body.light-mode .text-white:not([class*="bg-amber"]):not([class*="bg-sky"]):not([class*="bg-blue"]):not([class*="bg-emerald"]):not([class*="bg-rose"]):not([class*="bg-[#800000]"]):not([class*="bg-[#DC2626]"]) {
-            color: #0F172A !important;
-        }
-        body.light-mode .text-slate-300,
-        body.light-mode .text-slate-400 {
-            color: #475569 !important;
-        }
-        body.light-mode .bg-slate-800 {
-            background-color: #E2E8F0 !important;
-            color: #1E293B !important;
-        }
-        body.light-mode .bg-slate-800:hover {
-            background-color: #CBD5E1 !important;
-            color: #0F172A !important;
-        }
-        body.light-mode .bg-slate-950 {
-            background-color: #F8FAFC !important;
-            border-color: #CBD5E1 !important;
-            color: #0F172A !important;
-        }
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07111f">
+  <title>Digital Twin Pabrik | Layout</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      background: #07111f;
+      color: #e6edf7;
+      font-synthesis: none;
+      --panel: #0c1929;
+      --panel-raised: #102135;
+      --line: rgba(149, 174, 204, .15);
+      --muted: #8fa3b9;
+      --cyan: #4dd7e8;
+      --green: #39d6a0;
+      --amber: #ffbf69;
+    }
 
-        /* Dark Mode Modern Table Base */
-        .modern-table-wrap {
-            background-color: #0F172A;
-            border: 1px solid #1E293B;
-            border-radius: 1rem;
-            box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.45);
-            overflow: hidden;
-        }
-        .modern-table {
-            width: 100%;
-            border-collapse: separate;
-            border-spacing: 0;
-        }
-        .modern-table thead tr {
-            background-color: #111C31;
-            color: #94A3B8;
-        }
-        .modern-table th {
-            font-weight: 700;
-            letter-spacing: 0.04em;
-            border-bottom: 1px solid #1E293B;
-        }
-        .modern-table td {
-            border-bottom: 1px solid rgba(30, 41, 59, 0.75);
-        }
-        .modern-table tbody tr:last-child td {
-            border-bottom: none;
-        }
-        .modern-table tbody tr {
-            transition: background-color 0.15s ease;
-        }
-        .modern-table tbody tr:hover {
-            background-color: rgba(30, 41, 59, 0.55);
-        }
-        .modern-stock-row {
-            background-color: rgba(245, 158, 11, 0.08);
-        }
-        .modern-total-cell {
-            background-color: rgba(245, 158, 11, 0.12);
-            color: #FCD34D;
-        }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; min-height: 100vh; background: #07111f; }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    a { color: inherit; text-decoration: none; }
+    button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 3px;
+    }
 
-        @media print {
-            body { background: #fff !important; color: #000 !important; }
-            .no-print { display: none !important; }
-            .print-full { max-width: 100% !important; padding: 0 !important; }
-            .print-card { border: 1px solid #cbd5e1 !important; box-shadow: none !important; border-radius: 8px !important; }
-        }
-    </style>
+    .app { min-height: 100vh; display: grid; grid-template-columns: 238px minmax(0, 1fr); }
+    .sidebar {
+      position: sticky; top: 0; height: 100vh; padding: 22px 15px;
+      display: flex; flex-direction: column; gap: 25px;
+      background: #091522; border-right: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 7px; }
+    .brand-mark {
+      width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px;
+      color: #05131e; font-weight: 900; background: linear-gradient(140deg, #6be4d0, #46bde8);
+      box-shadow: 0 7px 25px #23bdd02b;
+    }
+    .brand-name { font-size: 13px; font-weight: 750; letter-spacing: .04em; }
+    .brand-sub { margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .nav-label { margin: 0 10px 9px; color: #657b93; font-size: 9px; font-weight: 800; letter-spacing: .16em; }
+    .nav { display: grid; gap: 5px; }
+    .nav a {
+      display: flex; align-items: center; gap: 11px; min-height: 39px; padding: 0 11px;
+      color: #9eb0c4; border: 1px solid transparent; border-radius: 9px; font-size: 11px;
+    }
+    .nav a.active { color: #dffbff; background: #163247; border-color: #2561787a; }
+    .nav-icon { width: 17px; color: var(--cyan); text-align: center; font-size: 14px; }
+    .sidebar-spacer { flex: 1; }
+    .source-card { padding: 13px; border: 1px solid var(--line); border-radius: 12px; background: #0d1b2b; }
+    .source-label { color: var(--muted); font-size: 9px; font-weight: 750; letter-spacing: .1em; }
+    .source-name { margin: 7px 0 11px; overflow: hidden; color: #d7e2ee; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+    .source-link { color: var(--cyan); font-size: 10px; font-weight: 700; }
+    .side-foot { padding: 0 8px; color: #61758b; font-size: 9px; line-height: 1.6; }
+
+    .workspace { min-width: 0; padding: 22px 25px 28px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 27px; }
+    .breadcrumbs { color: #71859c; font-size: 10px; }
+    .breadcrumbs strong { color: #cfdae7; font-weight: 600; }
+    .top-right { display: flex; align-items: center; gap: 11px; }
+    .live-badge, .demo-badge {
+      display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px;
+      border: 1px solid var(--line); border-radius: 999px; background: #0d1b2b;
+      color: #adc0d3; font-size: 9px; font-weight: 750; letter-spacing: .04em;
+    }
+    .live-badge { color: #ffd393; border-color: #d4933a53; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 10px #ffbf6970; }
+    #clock { color: #a4b4c6; font: 10px ui-monospace, Consolas, monospace; }
+    .page-heading { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin-bottom: 19px; }
+    .eyebrow { margin-bottom: 8px; color: var(--cyan); font-size: 9px; font-weight: 800; letter-spacing: .17em; }
+    h1 { margin: 0; color: #f0f5fb; font-size: clamp(22px, 3vw, 29px); letter-spacing: -.04em; }
+    .intro { margin: 7px 0 0; color: #91a5ba; font-size: 11px; line-height: 1.6; }
+    .source-button {
+      flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; min-height: 36px;
+      padding: 0 12px; border: 1px solid #285168; border-radius: 9px;
+      color: #c8f7fb; background: #10293a; font-size: 10px; font-weight: 700;
+    }
+    .notice {
+      display: flex; align-items: flex-start; gap: 10px; margin-bottom: 16px; padding: 10px 13px;
+      color: #d6bd90; border: 1px solid #95733a40; border-radius: 10px; background: #392b151c;
+      font-size: 10px; line-height: 1.55;
+    }
+    .notice strong { color: #f1d29a; }
+    .dashboard { display: grid; grid-template-columns: minmax(0, 1fr) 276px; gap: 15px; align-items: start; }
+    .map-card, .detail-card { min-width: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); box-shadow: 0 14px 36px #00000018; }
+    .map-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 15px; border-bottom: 1px solid var(--line); }
+    .map-title { color: #e7eef6; font-size: 11px; font-weight: 750; }
+    .map-subtitle { margin-top: 4px; color: var(--muted); font-size: 9px; }
+    .map-actions { display: flex; align-items: center; gap: 5px; }
+    .tool-button {
+      width: 29px; height: 29px; display: grid; place-items: center; cursor: pointer;
+      border: 1px solid var(--line); border-radius: 7px; background: #102135; color: #b6c7d8;
+    }
+    .tool-button:hover { border-color: #4dd7e866; color: var(--cyan); }
+    .zoom-level { min-width: 37px; color: #849ab1; font: 9px ui-monospace, Consolas, monospace; text-align: center; }
+    .map-options { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 9px 15px; border-bottom: 1px solid var(--line); }
+    .check-label { display: inline-flex; align-items: center; gap: 7px; color: #a9bacb; font-size: 9px; cursor: pointer; }
+    .check-label input { accent-color: var(--cyan); }
+    .floor-wrap { overflow: auto; min-height: 430px; max-height: min(67vh, 690px); padding: 18px; background-color: #081522; background-image: radial-gradient(#28405677 .7px, transparent .7px); background-size: 16px 16px; }
+    #floorplan { display: block; width: 100%; min-width: 690px; height: auto; transform-origin: center; transition: transform .18s ease; }
+    .floor-shell { fill: #101f2c; stroke: #8ca4b777; stroke-width: 3; }
+    .outer-wall { fill: none; stroke: #7891a8; stroke-width: 4; }
+    .zone { cursor: pointer; }
+    .zone-bg { fill: #102638; stroke: #51718b; stroke-width: 2; transition: fill .18s, stroke .18s; }
+    .zone:hover .zone-bg, .zone.selected .zone-bg { fill: #16374a; stroke: #4dd7e8; stroke-width: 3; }
+    .zone-label { fill: #dbe8f3; font: 700 15px Inter, Arial, sans-serif; pointer-events: none; }
+    .zone-caption { fill: #8ea6bc; font: 10px Inter, Arial, sans-serif; pointer-events: none; }
+    .small-label { fill: #8da3b8; font: 9px Inter, Arial, sans-serif; pointer-events: none; }
+    .rack { fill: #293d4d; stroke: #678096; stroke-width: 1; }
+    .rack-line { stroke: #7890a3; stroke-width: 1; }
+    .corridor { fill: #0a1926; stroke: #263d50; stroke-width: 1; }
+    .machine { fill: #254356; stroke: #63abc0; stroke-width: 1.2; }
+    .machine-dark { fill: #172f40; stroke: #54758d; stroke-width: 1; }
+    .asset { cursor: pointer; }
+    .asset:hover .machine, .asset:hover .machine-dark { stroke: #f5ca7a; stroke-width: 2.5; }
+    .asset-label { fill: #b8cad9; font: 8px ui-monospace, Consolas, monospace; pointer-events: none; }
+    .flow { fill: none; stroke: #4dd7e8; stroke-width: 2; stroke-dasharray: 6 6; opacity: .7; marker-end: url(#arrow); }
+    .sensor { display: none; }
+    .show-sensors .sensor { display: initial; }
+    .sensor-ring { fill: #0b1825; stroke: #48d6a4; stroke-width: 2; }
+    .sensor-dot { fill: #48d6a4; }
+    .temp-tag { fill: #b9f4e1; font: 8px ui-monospace, Consolas, monospace; }
+    .map-legend { display: flex; flex-wrap: wrap; gap: 13px; padding: 11px 15px; border-top: 1px solid var(--line); }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; color: #8da1b7; font-size: 9px; }
+    .legend-swatch { width: 8px; height: 8px; border-radius: 3px; background: #2d5267; }
+    .legend-swatch.storage { background: #5b6272; }
+    .legend-swatch.support { background: #835c45; }
+    .legend-swatch.sensor-key { border-radius: 50%; background: var(--green); }
+
+    .detail-card { overflow: hidden; }
+    .detail-head { padding: 15px; border-bottom: 1px solid var(--line); }
+    .detail-overline { color: var(--cyan); font-size: 8px; font-weight: 800; letter-spacing: .15em; }
+    .detail-title { margin: 7px 0 5px; font-size: 15px; letter-spacing: -.02em; }
+    .detail-desc { margin: 0; color: #91a5ba; font-size: 10px; line-height: 1.6; }
+    .detail-status { display: inline-flex; align-items: center; gap: 6px; margin-top: 11px; padding: 5px 8px; border-radius: 999px; background: #183229; color: #91e4bf; font-size: 8px; font-weight: 750; }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+    .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px 13px; }
+    .metric { padding: 10px; border: 1px solid var(--line); border-radius: 9px; background: #0e1e2d; }
+    .metric-label { color: #8ea2b6; font-size: 8px; }
+    .metric-value { margin-top: 7px; color: #e6f0fa; font: 700 14px ui-monospace, Consolas, monospace; }
+    .metric-unit { margin-left: 3px; color: #8ca2b7; font: 9px Inter, Arial, sans-serif; }
+    .asset-section { padding: 3px 13px 14px; }
+    .section-title { margin: 7px 2px 9px; color: #8ea2b6; font-size: 8px; font-weight: 800; letter-spacing: .13em; }
+    .asset-list { display: grid; gap: 6px; }
+    .asset-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: #0e1e2d; }
+    .asset-name { color: #ccdae8; font-size: 9px; }
+    .asset-type { margin-top: 3px; color: #7e94aa; font-size: 8px; }
+    .asset-state { color: #75deb2; font-size: 8px; white-space: nowrap; }
+    .product-section { padding: 3px 13px 14px; border-top: 1px solid var(--line); }
+    .product-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .product-button {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0;
+      padding: 8px; cursor: pointer; border: 1px solid var(--line); border-radius: 8px;
+      background: #0e1e2d; text-align: left; transition: border-color .15s, background .15s;
+    }
+    .product-button:hover { border-color: #4dd7e877; background: #122a3a; }
+    .product-name { overflow: hidden; color: #ccdae8; font-size: 8px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+    .product-code { margin-top: 3px; color: #7e94aa; font: 8px ui-monospace, Consolas, monospace; }
+    .product-open { flex: 0 0 auto; color: var(--cyan); font-size: 8px; font-weight: 750; }
+    .demo-note { margin: 0 13px 13px; padding: 9px 10px; border-radius: 8px; background: #172537; color: #99aec3; font-size: 8px; line-height: 1.55; }
+    .footer-note { margin: 15px 2px 0; color: #71869b; font-size: 9px; line-height: 1.6; }
+    .viewer-open { overflow: hidden; }
+    .product-viewer {
+      position: fixed; inset: 12px; z-index: 100; display: grid; grid-template-rows: auto minmax(0, 1fr);
+      overflow: hidden; border: 1px solid #54718c; border-radius: 14px; background: #07111f;
+      box-shadow: 0 25px 100px #000b;
+    }
+    .product-viewer[hidden] { display: none; }
+    .viewer-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 8px 12px; background: #0c1929; }
+    .viewer-title { min-width: 0; overflow: hidden; color: #e6edf7; font-size: 11px; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
+    .viewer-actions { display: flex; align-items: center; gap: 8px; }
+    .viewer-link, .viewer-close {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 30px; padding: 0 10px;
+      border: 1px solid var(--line); border-radius: 7px; color: #c6d6e5; background: #122438;
+      font-size: 9px; font-weight: 700; cursor: pointer;
+    }
+    .viewer-close:hover, .viewer-link:hover { border-color: #4dd7e877; color: var(--cyan); }
+    .product-frame { width: 100%; height: 100%; border: 0; background: #0b1120; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+    @media (max-width: 1050px) {
+      .app { grid-template-columns: 205px minmax(0, 1fr); }
+      .workspace { padding: 19px 17px 24px; }
+      .dashboard { grid-template-columns: minmax(0, 1fr) 250px; gap: 11px; }
+    }
+    @media (max-width: 820px) {
+      .app { display: block; }
+      .sidebar { position: static; width: 100%; height: auto; padding: 12px 15px; flex-direction: row; align-items: center; gap: 14px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .brand { flex: 0 0 auto; }
+      .nav-label, .sidebar-spacer, .source-card, .side-foot { display: none; }
+      .nav { display: flex; flex: 1; justify-content: end; }
+      .nav a { min-height: 34px; padding: 0 9px; }
+      .workspace { padding: 17px 13px 22px; }
+      .dashboard { grid-template-columns: 1fr; }
+      .detail-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+      .detail-head { grid-row: span 2; }
+      .metrics { align-content: start; }
+      .asset-section { padding-top: 9px; }
+      .demo-note { grid-column: 1 / -1; margin-top: 0; }
+      .floor-wrap { min-height: 360px; max-height: 58vh; }
+    }
+    @media (max-width: 520px) {
+      .sidebar { gap: 5px; padding: 10px; }
+      .brand { gap: 7px; }
+      .brand-mark { width: 32px; height: 32px; }
+      .brand-name { font-size: 11px; }
+      .brand-sub { font-size: 8px; }
+      .nav a { padding: 0 7px; font-size: 9px; }
+      .nav-icon { display: none; }
+      .workspace { padding: 13px 10px 18px; }
+      .topbar { margin-bottom: 20px; }
+      .live-badge { padding: 6px 8px; }
+      .page-heading { align-items: flex-start; }
+      .source-button { width: 36px; overflow: hidden; justify-content: center; padding: 0; font-size: 0; }
+      .notice { font-size: 9px; }
+      .map-head { align-items: flex-start; }
+      .floor-wrap { padding: 11px; }
+      .detail-card { display: block; }
+      .detail-head { border-bottom: 1px solid var(--line); }
+      .metrics { padding-bottom: 8px; }
+      .asset-section { padding-top: 0; }
+      .product-viewer { inset: 5px; border-radius: 9px; }
+      .viewer-head { padding: 7px; }
+      .viewer-link, .viewer-close { padding: 0 7px; }
+    }
+  </style>
 </head>
-<body class="bg-[#0B1120] text-slate-100 min-h-screen font-sans antialiased">
+<body>
+  <div class="app">
+    <aside class="sidebar" aria-label="Navigasi utama">
+      <a class="brand" href="./" aria-label="Digital Twin Pabrik, beranda">
+        <span class="brand-mark" aria-hidden="true">DT</span>
+        <span><span class="brand-name">FACTORY TWIN</span><span class="brand-sub">SITE VISUALIZATION</span></span>
+      </a>
+      <div>
+        <p class="nav-label">WORKSPACE</p>
+        <nav class="nav">
+          <a class="active" href="#layout" aria-current="page"><span class="nav-icon" aria-hidden="true">▦</span>Layout gedung</a>
+          <a href="#detail"><span class="nav-icon" aria-hidden="true">◈</span>Detail area</a>
+        </nav>
+      </div>
+      <div class="sidebar-spacer"></div>
+      <div class="source-card">
+        <div class="source-label">SUMBER DENAH</div>
+        <div class="source-name">CAD print.pdf</div>
+        <a class="source-link" href="../CAD%20print.pdf" target="_blank" rel="noopener">Buka gambar CAD ↗</a>
+      </div>
+      <div class="side-foot">Visualisasi awal untuk tinjauan layout.<br>Dimensi dan inventaris perlu verifikasi.</div>
+    </aside>
 
-    <!-- HEADER UTAMA & SUBMENU BAR TERPADU -->
-    <header class="bg-[#0F172A]/95 backdrop-blur border-b border-slate-800 sticky top-0 z-30 no-print">
-        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 pt-3 pb-2 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 text-slate-950 font-black flex items-center justify-center text-sm shadow-lg shadow-amber-500/20">
-                        RM
-                    </div>
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <h1 id="pageTitle" class="text-sm sm:text-base font-extrabold tracking-tight text-white uppercase">MASTER DATABASE RAW MATERIAL</h1>
-                            <span class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400 text-[10px] font-bold uppercase tracking-wider">CP3 Majalengka</span>
-                        </div>
-                        <p id="pageSubtitle" class="text-[11px] text-slate-400">Standar Satuan Lapangan, Konversi GIS, dan Kapasitas Qty per Pallet</p>
-                    </div>
-                </div>
-
-                <div class="flex items-center gap-2">
-                    <button onclick="toggleTheme()" id="themeToggleBtn" class="px-3.5 py-2 rounded-lg surface-card bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white transition flex items-center gap-1.5">
-                        <span id="themeIcon">☀️</span>
-                        <span id="themeLabel">Light Mode</span>
-                    </button>
-                    <button onclick="window.print()" class="px-3.5 py-2 rounded-lg surface-card bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white transition">
-                        🖨️ Cetak Halaman
-                    </button>
-                    <a href="../index.html" class="px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition flex items-center gap-1.5">
-                        <span>←</span><span>HMI Timbangan</span>
-                    </a>
-                </div>
-            </div>
-
-            <!-- SUBMENU BAR (TAB NAVIGASI SEMUA DATA) -->
-            <nav class="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs font-bold">
-                <button onclick="switchSubmenu('master')" id="tab-master" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20 whitespace-nowrap transition flex items-center gap-1.5">
-                    <span>📋</span><span>Master Database</span>
-                </button>
-                <button onclick="switchSubmenu('wet')" id="tab-wet" class="nav-pill-idle px-4 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white whitespace-nowrap transition flex items-center gap-1.5">
-                    <span>📊</span><span>Stock Wet &amp; Occupancy</span>
-                </button>
-                <button onclick="switchSubmenu('fefo')" id="tab-fefo" class="nav-pill-idle px-4 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white whitespace-nowrap transition flex items-center gap-1.5">
-                    <span>⏳</span><span>Dashboard FEFO</span>
-                </button>
-                <button onclick="switchSubmenu('card-wet')" id="tab-card-wet" class="nav-pill-idle px-4 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white whitespace-nowrap transition flex items-center gap-1.5">
-                    <span>🗂️</span><span>Kartu Stock Wet</span>
-                </button>
-            </nav>
+    <main class="workspace" id="layout">
+      <div class="topbar">
+        <div class="breadcrumbs">Workspace <span aria-hidden="true">/</span> <strong>Layout gedung</strong></div>
+        <div class="top-right"><span class="live-badge"><span class="dot"></span>MODE DEMO</span><time id="clock"></time></div>
+      </div>
+      <section class="page-heading">
+        <div>
+          <div class="eyebrow">FACILITY DIGITAL TWIN</div>
+          <h1>Layout gedung</h1>
+          <p class="intro">Peta interaktif area pabrik berdasarkan gambar CAD yang diberikan.</p>
         </div>
-    </header>
+        <a class="source-button" href="../CAD%20print.pdf" target="_blank" rel="noopener" aria-label="Buka file CAD print PDF">▧ <span>Buka CAD sumber</span></a>
+      </section>
+      <div class="notice" role="note">
+        <span aria-hidden="true">ⓘ</span>
+        <span><strong>Visualisasi skematik.</strong> Zona dan jalur digambar ulang dari PDF, bukan konversi koordinat CAD. Pilih layout produk untuk membuka model 3D terkait dari <code>index.html</code>; posisi produk pada gedung tetap perlu diverifikasi terhadap DWG.</span>
+      </div>
 
-    <main class="max-w-[1440px] mx-auto px-4 sm:px-6 py-5 space-y-5 print-full">
-
-        <!-- ===================================================================== -->
-        <!-- 1. VIEW: MASTER DATABASE                                              -->
-        <!-- ===================================================================== -->
-        <section id="view-master" class="space-y-5">
-            <!-- KPI RINGKASAN -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 no-print">
-                <div class="surface-card bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
-                    <span class="text-[11px] font-bold uppercase text-slate-400">Total SKU Master</span>
-                    <div class="mt-2 flex items-baseline gap-2">
-                        <span id="statTotal" class="modern-text-primary text-2xl sm:text-3xl font-black text-white font-mono">0</span>
-                        <span class="text-xs text-slate-400">Item</span>
-                    </div>
-                </div>
-                <div class="surface-card bg-slate-900/90 border border-cyan-500/30 rounded-2xl p-4">
-                    <span class="text-[11px] font-bold uppercase text-cyan-500">Kategori Chilled</span>
-                    <div class="mt-2 flex items-baseline gap-2">
-                        <span id="statChilled" class="text-2xl sm:text-3xl font-black text-cyan-500 font-mono">0</span>
-                        <span class="text-xs text-slate-400">Ayam Segar</span>
-                    </div>
-                </div>
-                <div class="surface-card bg-slate-900/90 border border-blue-500/30 rounded-2xl p-4">
-                    <span class="text-[11px] font-bold uppercase text-blue-500">Kategori Frozen</span>
-                    <div class="mt-2 flex items-baseline gap-2">
-                        <span id="statFrozen" class="text-2xl sm:text-3xl font-black text-blue-500 font-mono">0</span>
-                        <span class="text-xs text-slate-400">Beku</span>
-                    </div>
-                </div>
-                <div class="surface-card bg-slate-900/90 border border-lime-500/30 rounded-2xl p-4">
-                    <span class="text-[11px] font-bold uppercase text-emerald-500">Sayur &amp; Dry RM</span>
-                    <div class="mt-2 flex items-baseline gap-2">
-                        <span id="statOther" class="text-2xl sm:text-3xl font-black text-emerald-500 font-mono">0</span>
-                        <span class="text-xs text-slate-400">Pendukung</span>
-                    </div>
-                </div>
+      <section class="dashboard" aria-label="Visualisasi digital twin">
+        <div class="map-card">
+          <div class="map-head">
+            <div><div class="map-title">Denah fasilitas · Tampak atas</div><div class="map-subtitle">Pilih zona atau mesin untuk melihat detail</div></div>
+            <div class="map-actions" aria-label="Kontrol zoom denah">
+              <button class="tool-button" id="zoom-out" type="button" aria-label="Perkecil denah">−</button>
+              <span class="zoom-level" id="zoom-label">100%</span>
+              <button class="tool-button" id="zoom-in" type="button" aria-label="Perbesar denah">+</button>
+              <button class="tool-button" id="zoom-reset" type="button" aria-label="Reset zoom">⌂</button>
             </div>
+          </div>
+          <div class="map-options">
+            <label class="check-label"><input id="toggle-sensors" type="checkbox"> Tampilkan sensor demo</label>
+            <label class="check-label"><input id="toggle-flow" type="checkbox" checked> Tampilkan alur proses</label>
+          </div>
+          <div class="floor-wrap" id="floor-wrap">
+            <svg id="floorplan" viewBox="0 0 1120 680" role="img" aria-labelledby="plan-title plan-description">
+              <title id="plan-title">Peta skematik layout gedung pabrik</title>
+              <desc id="plan-description">Area penyimpanan di sisi kiri, enam jalur produksi di tengah, serta utilitas dan packing di sisi kanan. Klik area untuk membuka detail.</desc>
+              <defs>
+                <pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0H0V18" fill="none" stroke="#284053" stroke-width=".7" opacity=".55"/></pattern>
+                <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="none" stroke="#4dd7e8" stroke-width="1.2"/></marker>
+              </defs>
+              <rect x="34" y="28" width="1052" height="624" rx="8" class="floor-shell"/>
+              <rect x="44" y="38" width="1032" height="604" rx="5" fill="url(#grid)" stroke="#31485b" stroke-width="1"/>
+              <path class="outer-wall" d="M44 38H1076V642H44Z"/>
+              <text x="54" y="22" class="small-label">SKEMA DENAH · UTARA ↑</text>
 
-            <!-- PANEL ANALISA CHART MASTER DATABASE -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 no-print">
-                <div class="surface-card lg:col-span-4 bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
-                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-amber-500 mb-3">Distribusi Kategori SKU</h2>
-                    <div class="relative h-[210px]">
-                        <canvas id="chartKategori"></canvas>
-                    </div>
-                </div>
-                <div class="surface-card lg:col-span-8 bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
-                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-sky-500 mb-3">Kapasitas Qty per Pallet (Item Utama)</h2>
-                    <div class="relative h-[210px]">
-                        <canvas id="chartPallet"></canvas>
-                    </div>
-                </div>
-            </div>
+              <g class="zone selected" data-zone="storage" tabindex="0" role="button" aria-label="Pilih area penyimpanan">
+                <rect class="zone-bg" x="62" y="70" width="190" height="540" rx="5"/>
+                <text x="78" y="98" class="zone-label">PENYIMPANAN</text>
+                <text x="78" y="115" class="zone-caption">Rak dan area bahan</text>
+                <rect class="rack" x="79" y="133" width="72" height="101" rx="2"/>
+                <rect class="rack" x="163" y="133" width="72" height="101" rx="2"/>
+                <path class="rack-line" d="M79 158H151M79 183H151M79 208H151M163 158H235M163 183H235M163 208H235"/>
+                <rect class="rack" x="79" y="253" width="156" height="79" rx="2"/>
+                <path class="rack-line" d="M79 279H235M79 306H235M118 253V332M196 253V332"/>
+                <text x="85" y="353" class="small-label">AREA SIMPAN</text>
+                <rect class="rack" x="79" y="370" width="72" height="101" rx="2"/>
+                <rect class="rack" x="163" y="370" width="72" height="101" rx="2"/>
+                <path class="rack-line" d="M79 395H151M79 420H151M79 445H151M163 395H235M163 420H235M163 445H235"/>
+                <rect class="rack" x="79" y="490" width="156" height="95" rx="2"/>
+                <path class="rack-line" d="M79 519H235M79 549H235M118 490V585M196 490V585"/>
+                <text x="88" y="602" class="small-label">ZONA A · RAK / BUFFER</text>
+              </g>
 
-            <!-- FILTER MASTER -->
-            <div class="surface-card bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 no-print">
-                <input id="masterSearch" type="text" oninput="renderMasterTable()" placeholder="Cari nama barang atau kategori..." class="surface-input flex-1 min-w-[220px] max-w-sm bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2 text-xs text-white outline-none">
-                <select id="masterCatFilter" onchange="renderMasterTable()" class="surface-input bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none">
-                    <option value="">Semua Kategori</option>
-                    <option value="Chilled">Chilled</option>
-                    <option value="Frozen">Frozen</option>
-                    <option value="Sayur">Sayur</option>
-                    <option value="Dry RM">Dry RM</option>
-                </select>
-            </div>
+              <g class="zone" data-zone="production" tabindex="0" role="button" aria-label="Pilih area produksi">
+                <rect class="zone-bg" x="270" y="70" width="565" height="540" rx="5"/>
+                <text x="289" y="98" class="zone-label">AREA PRODUKSI</text>
+                <text x="289" y="115" class="zone-caption">Jalur proses skematik · pilih mesin untuk inspeksi</text>
+                <rect class="corridor" x="286" y="132" width="531" height="25" rx="3"/>
+                <text x="461" y="149" class="small-label">KORIDOR OPERASIONAL</text>
+                <g class="asset" data-asset="Line 01" data-zone="production" tabindex="0" role="button" aria-label="Pilih mesin Line 01">
+                  <rect class="machine-dark" x="302" y="176" width="38" height="47" rx="4"/>
+                  <rect class="machine" x="351" y="176" width="112" height="47" rx="4"/>
+                  <rect class="machine-dark" x="475" y="176" width="55" height="47" rx="4"/>
+                  <rect class="machine" x="542" y="176" width="111" height="47" rx="4"/>
+                  <rect class="machine-dark" x="665" y="176" width="64" height="47" rx="4"/>
+                  <text x="357" y="203" class="asset-label">MESIN / PROSES</text><text x="548" y="203" class="asset-label">MEJA KERJA</text>
+                  <text x="300" y="237" class="small-label">LINE 01</text>
+                </g>
+                <g class="asset" data-asset="Line 02" data-zone="production" tabindex="0" role="button" aria-label="Pilih mesin Line 02">
+                  <rect class="machine" x="302" y="252" width="105" height="46" rx="4"/>
+                  <rect class="machine-dark" x="419" y="252" width="52" height="46" rx="4"/>
+                  <rect class="machine" x="483" y="252" width="139" height="46" rx="4"/>
+                  <rect class="machine-dark" x="634" y="252" width="95" height="46" rx="4"/>
+                  <text x="308" y="280" class="asset-label">PROSES</text><text x="490" y="280" class="asset-label">MESIN / MEJA KERJA</text>
+                  <text x="300" y="312" class="small-label">LINE 02</text>
+                </g>
+                <g class="asset" data-asset="Line 03" data-zone="production" tabindex="0" role="button" aria-label="Pilih mesin Line 03">
+                  <rect class="machine-dark" x="302" y="327" width="52" height="48" rx="4"/>
+                  <rect class="machine" x="366" y="327" width="126" height="48" rx="4"/>
+                  <rect class="machine-dark" x="504" y="327" width="66" height="48" rx="4"/>
+                  <rect class="machine" x="582" y="327" width="147" height="48" rx="4"/>
+                  <text x="373" y="356" class="asset-label">MESIN / PROSES</text><text x="591" y="356" class="asset-label">MEJA KERJA</text>
+                  <text x="300" y="389" class="small-label">LINE 03</text>
+                </g>
+                <g class="asset" data-asset="Line 04" data-zone="production" tabindex="0" role="button" aria-label="Pilih mesin Line 04">
+                  <rect class="machine" x="302" y="404" width="121" height="46" rx="4"/>
+                  <rect class="machine-dark" x="435" y="404" width="71" height="46" rx="4"/>
+                  <rect class="machine" x="518" y="404" width="99" height="46" rx="4"/>
+                  <rect class="machine-dark" x="629" y="404" width="100" height="46" rx="4"/>
+                  <text x="309" y="432" class="asset-label">PROSES</text><text x="525" y="432" class="asset-label">MESIN</text>
+                  <text x="300" y="464" class="small-label">LINE 04</text>
+                </g>
+                <g class="asset" data-asset="Line 05" data-zone="production" tabindex="0" role="button" aria-label="Pilih mesin Line 05">
+                  <rect class="machine-dark" x="302" y="479" width="75" height="48" rx="4"/>
+                  <rect class="machine" x="389" y="479" width="133" height="48" rx="4"/>
+                  <rect class="machine-dark" x="534" y="479" width="49" height="48" rx="4"/>
+                  <rect class="machine" x="595" y="479" width="134" height="48" rx="4"/>
+                  <text x="397" y="508" class="asset-label">MESIN / PROSES</text><text x="603" y="508" class="asset-label">MEJA KERJA</text>
+                  <text x="300" y="541" class="small-label">LINE 05</text>
+                </g>
+                <g class="asset" data-asset="Line 06" data-zone="production" tabindex="0" role="button" aria-label="Pilih mesin Line 06">
+                  <rect class="machine" x="302" y="555" width="111" height="36" rx="4"/>
+                  <rect class="machine-dark" x="425" y="555" width="58" height="36" rx="4"/>
+                  <rect class="machine" x="495" y="555" width="130" height="36" rx="4"/>
+                  <rect class="machine-dark" x="637" y="555" width="92" height="36" rx="4"/>
+                  <text x="310" y="578" class="asset-label">PROSES</text><text x="503" y="578" class="asset-label">MESIN / MEJA</text>
+                  <text x="300" y="603" class="small-label">LINE 06</text>
+                </g>
+                <rect class="corridor" x="742" y="158" width="76" height="435" rx="3"/>
+                <text x="759" y="381" class="small-label" transform="rotate(90 759 381)">JALUR MATERIAL</text>
+              </g>
 
-            <!-- TABEL MASTER DATABASE (MODERN NON-EXCEL) -->
-            <div class="modern-table-wrap overflow-x-auto print-card">
-                <table class="modern-table text-xs min-w-[920px]">
-                    <thead>
-                        <tr class="uppercase text-[11px]">
-                            <th class="px-4 py-3.5 text-left">Keterangan</th>
-                            <th class="px-3 py-3.5 text-center">Kategori</th>
-                            <th class="px-4 py-3.5 text-left">Nama Barang</th>
-                            <th class="px-3 py-3.5 text-center">Satuan</th>
-                            <th class="px-3 py-3.5 text-center">Satuan #1</th>
-                            <th class="px-3 py-3.5 text-center">Satuan #2</th>
-                            <th class="px-3 py-3.5 text-center">Satuan #3</th>
-                            <th class="px-3 py-3.5 text-center">Konversi (Kg/Krat)</th>
-                            <th class="px-4 py-3.5 text-right">Qty / Pallet</th>
-                        </tr>
-                    </thead>
-                    <tbody id="masterBody"></tbody>
-                </table>
-            </div>
-        </section>
+              <g class="zone" data-zone="support" tabindex="0" role="button" aria-label="Pilih utilitas dan ruang pendukung">
+                <rect class="zone-bg" x="851" y="70" width="207" height="226" rx="5"/>
+                <text x="869" y="98" class="zone-label">PENDUKUNG</text>
+                <text x="869" y="115" class="zone-caption">Ruang utilitas / servis</text>
+                <rect class="machine-dark" x="870" y="137" width="78" height="61" rx="3"/>
+                <rect class="machine-dark" x="960" y="137" width="78" height="61" rx="3"/>
+                <rect class="machine-dark" x="870" y="211" width="78" height="64" rx="3"/>
+                <rect class="machine-dark" x="960" y="211" width="78" height="64" rx="3"/>
+                <text x="880" y="171" class="small-label">UTILITAS</text>
+                <text x="970" y="171" class="small-label">SERVIS</text>
+                <text x="881" y="247" class="small-label">RUANG 01</text>
+                <text x="970" y="247" class="small-label">RUANG 02</text>
+              </g>
 
-        <!-- ===================================================================== -->
-        <!-- 2. VIEW: STOCK WET & OCCUPANCY                                        -->
-        <!-- ===================================================================== -->
-        <section id="view-wet" class="space-y-5 hidden">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-center no-print">
-                <div class="surface-card lg:col-span-5 grid grid-cols-2 border border-slate-700 rounded-2xl overflow-hidden shadow-sm">
-                    <div class="bg-[#DC2626] text-white font-black text-sm sm:text-base tracking-widest flex items-center justify-center py-3 uppercase">TANGGAL</div>
-                    <div class="modern-soft-bg bg-slate-950 text-white font-mono font-bold text-sm sm:text-base flex items-center justify-center py-3">
-                        <input id="wetDatePicker" type="date" value="2026-12-15" onchange="updateDateLabel()" class="modern-text-primary bg-transparent text-white text-center outline-none">
-                    </div>
-                </div>
-                <div class="surface-card lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-2 text-xs font-bold">
-                        <span class="text-slate-400">Pilih Shift:</span>
-                        <button onclick="setShift(1)" id="btnShift1" class="px-4 py-2 rounded-xl bg-[#800000] text-white border border-red-400">SHIFT 1</button>
-                        <button onclick="setShift(2)" id="btnShift2" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 hover:bg-blue-700 hover:text-white">SHIFT 2</button>
-                        <button onclick="setShift(3)" id="btnShift3" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 hover:bg-emerald-700 hover:text-white">SHIFT 3</button>
-                    </div>
-                    <span class="text-[11px] font-mono text-sky-500 font-semibold">Berlaku di Stock Wet, FEFO &amp; Kartu Stock</span>
-                </div>
-            </div>
+              <g class="zone" data-zone="packing" tabindex="0" role="button" aria-label="Pilih area packing dan produk jadi">
+                <rect class="zone-bg" x="851" y="310" width="207" height="300" rx="5"/>
+                <text x="869" y="338" class="zone-label">PACKING & BUFFER</text>
+                <text x="869" y="355" class="zone-caption">Area akhir proses / simpan</text>
+                <rect class="machine" x="870" y="376" width="168" height="51" rx="4"/>
+                <rect class="machine-dark" x="870" y="438" width="78" height="66" rx="3"/>
+                <rect class="machine-dark" x="960" y="438" width="78" height="66" rx="3"/>
+                <text x="882" y="406" class="small-label">MEJA PACKING (SKEMA)</text>
+                <text x="883" y="475" class="small-label">BUFFER</text>
+                <text x="967" y="475" class="small-label">BUFFER</text>
+                <rect class="rack" x="870" y="516" width="168" height="73" rx="2"/>
+                <path class="rack-line" d="M870 540H1038M870 564H1038M924 516V589M981 516V589"/>
+                <text x="887" y="603" class="small-label">ZONA D · PRODUK JADI</text>
+              </g>
 
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 no-print">
-                <div class="surface-card lg:col-span-6 bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
-                    <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-rose-500 mb-3">Perbandingan Total Stok Wet Ayam (Kg) per Shift</h2>
-                    <div class="relative h-[220px]">
-                        <canvas id="chartWetShift"></canvas>
-                    </div>
-                </div>
-                <div class="surface-card lg:col-span-6 bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
-                    <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-emerald-500 mb-3">Tren Persentase Occupancy (%) Shift 1 – 3</h2>
-                    <div class="relative h-[220px]">
-                        <canvas id="chartOccupancy"></canvas>
-                    </div>
-                </div>
-            </div>
+              <path class="flow" d="M242 335H278"/>
+              <path class="flow" d="M820 335H846"/>
+              <path class="flow" d="M950 298V307"/>
 
-            <!-- TABEL WET AYAM (MODERN NON-EXCEL) -->
-            <div class="modern-table-wrap overflow-x-auto print-card">
-                <div class="modern-soft-bg px-4 py-3 border-b border-slate-800 flex items-center justify-between">
-                    <div class="flex items-center gap-2.5">
-                        <span id="shiftLabelAyam" class="px-2.5 py-1 rounded-lg bg-[#800000] text-white text-[11px] font-black uppercase tracking-wider">SHIFT 1</span>
-                        <h3 class="modern-text-primary text-xs sm:text-sm font-extrabold text-white uppercase">Stok Wet Ayam (Chilled &amp; Frozen)</h3>
-                    </div>
-                    <span class="text-[11px] text-slate-400 font-medium">Satuan: Kilogram (Kg)</span>
-                </div>
-                <table class="modern-table text-xs sm:text-sm min-w-[720px]">
-                    <thead>
-                        <tr class="uppercase text-[11px]">
-                            <th class="px-4 py-3 text-left">Nama Item</th>
-                            <th class="w-24 px-3 py-3 text-center">Satuan</th>
-                            <th class="w-28 px-3 py-3 text-right">Ready</th>
-                            <th class="w-24 px-3 py-3 text-right">Beku</th>
-                            <th class="w-24 px-3 py-3 text-right">Hold</th>
-                            <th class="w-24 px-3 py-3 text-right">Waste</th>
-                            <th class="w-32 px-4 py-3 text-right">Total Qty</th>
-                        </tr>
-                    </thead>
-                    <tbody id="wetAyamBody"></tbody>
-                </table>
-            </div>
+              <g class="sensor" aria-hidden="true">
+                <g transform="translate(220 112)"><circle class="sensor-ring" r="9"/><circle class="sensor-dot" r="3"/><text class="temp-tag" x="13" y="3">DEMO</text></g>
+                <g transform="translate(784 168)"><circle class="sensor-ring" r="9"/><circle class="sensor-dot" r="3"/><text class="temp-tag" x="13" y="3">DEMO</text></g>
+                <g transform="translate(1038 334)"><circle class="sensor-ring" r="9"/><circle class="sensor-dot" r="3"/><text class="temp-tag" x="-4" y="-15">DEMO</text></g>
+              </g>
+              <text x="66" y="630" class="small-label">SKETSA KONSEPTUAL · TIDAK BERSKALA</text>
+              <text x="955" y="630" class="small-label">UTARA ↑</text>
+            </svg>
+          </div>
+          <div class="map-legend" aria-label="Legenda">
+            <span class="legend-item"><span class="legend-swatch storage"></span>Penyimpanan</span>
+            <span class="legend-item"><span class="legend-swatch"></span>Produksi</span>
+            <span class="legend-item"><span class="legend-swatch support"></span>Pendukung / packing</span>
+            <span class="legend-item"><span class="legend-swatch sensor-key"></span>Penanda sensor demo</span>
+          </div>
+        </div>
 
-            <!-- TABEL WET SAYUR (MODERN NON-EXCEL) -->
-            <div class="modern-table-wrap overflow-x-auto print-card">
-                <div class="modern-soft-bg px-4 py-3 border-b border-slate-800 flex items-center justify-between">
-                    <div class="flex items-center gap-2.5">
-                        <span id="shiftLabelSayur" class="px-2.5 py-1 rounded-lg bg-[#800000] text-white text-[11px] font-black uppercase tracking-wider">SHIFT 1</span>
-                        <h3 class="modern-text-primary text-xs sm:text-sm font-extrabold text-white uppercase">Stok Wet Sayur &amp; Bahan Pendukung</h3>
-                    </div>
-                    <span class="text-[11px] text-slate-400 font-medium">Summary Shift Aktif</span>
-                </div>
-                <table class="modern-table text-xs sm:text-sm min-w-[720px]">
-                    <thead>
-                        <tr class="uppercase text-[11px]">
-                            <th class="px-4 py-3 text-left">Nama Item</th>
-                            <th class="w-24 px-3 py-3 text-center">Satuan</th>
-                            <th class="w-28 px-3 py-3 text-right">Ready</th>
-                            <th class="w-24 px-3 py-3 text-right">Hold</th>
-                            <th class="w-28 px-3 py-3 text-right">Waste</th>
-                            <th class="w-32 px-4 py-3 text-right">Total Qty</th>
-                        </tr>
-                    </thead>
-                    <tbody id="wetSayurBody"></tbody>
-                </table>
-            </div>
-
-            <!-- TABEL OCCUPANCY (MODERN NON-EXCEL) -->
-            <div class="max-w-3xl modern-table-wrap overflow-x-auto print-card">
-                <div class="modern-soft-bg px-4 py-3 border-b border-slate-800 flex items-center justify-between">
-                    <h3 class="modern-text-primary text-xs sm:text-sm font-extrabold text-white uppercase">Occupancy Gudang per Shift</h3>
-                    <span class="text-xs font-extrabold font-mono text-amber-500" id="occDateHeader">15/12/2026</span>
-                </div>
-                <table class="modern-table text-xs sm:text-sm">
-                    <thead>
-                        <tr class="text-[11px] uppercase">
-                            <th class="w-[46%] px-4 py-3 text-left">Parameter / Item</th>
-                            <th class="w-[18%] px-3 py-3 text-center text-rose-400">Shift 1</th>
-                            <th class="w-[18%] px-3 py-3 text-center text-blue-400">Shift 2</th>
-                            <th class="w-[18%] px-3 py-3 text-center text-emerald-400">Shift 3</th>
-                        </tr>
-                    </thead>
-                    <tbody class="font-medium">
-                        <tr><td class="px-4 py-2.5 modern-text-primary">Ayam Dada Fillet Chilled - Cp</td><td class="px-3 py-2.5 text-center font-mono">19</td><td class="px-3 py-2.5 text-center font-mono">25</td><td class="px-3 py-2.5 text-center font-mono">20</td></tr>
-                        <tr><td class="px-4 py-2.5 modern-text-primary">Ayam Paha Fillet Chilled - Cp</td><td class="px-3 py-2.5 text-center font-mono">18</td><td class="px-3 py-2.5 text-center font-mono">16</td><td class="px-3 py-2.5 text-center font-mono">12</td></tr>
-                        <tr><td class="px-4 py-2.5 modern-text-primary">Bawang Bombay - Cp</td><td class="px-3 py-2.5 text-center font-mono">1</td><td class="px-3 py-2.5 text-center font-mono">3</td><td class="px-3 py-2.5 text-center font-mono">2</td></tr>
-                        <tr><td class="px-4 py-2.5 modern-text-primary">Bawang Putih - Cp</td><td class="px-3 py-2.5 text-center font-mono">1</td><td class="px-3 py-2.5 text-center font-mono">2</td><td class="px-3 py-2.5 text-center font-mono">2</td></tr>
-                        <tr><td class="px-4 py-2.5 modern-text-primary">Wortel - Cp</td><td class="px-3 py-2.5 text-center font-mono">1</td><td class="px-3 py-2.5 text-center font-mono">2</td><td class="px-3 py-2.5 text-center font-mono">2</td></tr>
-                        <tr class="modern-soft-bg font-bold"><td class="px-4 py-2.5 modern-text-primary">TOTAL MEAT</td><td class="px-3 py-2.5 text-center font-mono">37</td><td class="px-3 py-2.5 text-center font-mono">41</td><td class="px-3 py-2.5 text-center font-mono">32</td></tr>
-                        <tr class="modern-soft-bg font-bold"><td class="px-4 py-2.5 modern-text-primary">TOTAL SAYUR</td><td class="px-3 py-2.5 text-center font-mono">3</td><td class="px-3 py-2.5 text-center font-mono">7</td><td class="px-3 py-2.5 text-center font-mono">6</td></tr>
-                        <tr class="font-bold"><td class="px-4 py-2.5 modern-text-primary">OCCUPANCY MEAT</td><td class="px-3 py-2.5 text-center font-mono">42,05%</td><td class="px-3 py-2.5 text-center font-mono">46,59%</td><td class="px-3 py-2.5 text-center font-mono">36,36%</td></tr>
-                        <tr class="font-bold"><td class="px-4 py-2.5 modern-text-primary">OCCUPANCY SAYUR</td><td class="px-3 py-2.5 text-center font-mono">7,89%</td><td class="px-3 py-2.5 text-center font-mono">18,42%</td><td class="px-3 py-2.5 text-center font-mono">15,79%</td></tr>
-                        <tr class="modern-stock-row font-black"><td class="px-4 py-3 modern-text-primary">OCCUPANCY TOTAL</td><td class="px-3 py-3 text-center font-mono text-amber-500">45,45%</td><td class="px-3 py-3 text-center font-mono text-amber-500">54,55%</td><td class="px-3 py-3 text-center font-mono text-amber-500">43,18%</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
-        <!-- ===================================================================== -->
-        <!-- 3. VIEW: DASHBOARD FEFO                                               -->
-        <!-- ===================================================================== -->
-        <section id="view-fefo" class="space-y-5 hidden">
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 no-print">
-                <div class="surface-card bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
-                    <span class="text-[11px] font-bold uppercase text-slate-400">Total Batch FEFO</span>
-                    <div class="mt-2 flex items-baseline gap-2"><span id="kpiFefoTotal" class="modern-text-primary text-2xl sm:text-3xl font-black text-white font-mono">0</span><span class="text-xs text-slate-400">Entri</span></div>
-                </div>
-                <div class="surface-card bg-slate-900/90 border border-rose-500/30 rounded-2xl p-4">
-                    <span class="text-[11px] font-bold uppercase text-rose-500">Prioritas Kritis</span>
-                    <div class="mt-2 flex items-baseline gap-2"><span id="kpiFefoKritis" class="text-2xl sm:text-3xl font-black text-rose-500 font-mono">0</span><span class="text-xs text-slate-400">Exp Apr 2026</span></div>
-                </div>
-                <div class="surface-card bg-slate-900/90 border border-emerald-500/30 rounded-2xl p-4">
-                    <span class="text-[11px] font-bold uppercase text-emerald-500">Batch Aman</span>
-                    <div class="mt-2 flex items-baseline gap-2"><span id="kpiFefoAman" class="text-2xl sm:text-3xl font-black text-emerald-500 font-mono">0</span><span class="text-xs text-slate-400">&gt; 6 Bulan</span></div>
-                </div>
-                <div class="surface-card bg-slate-900/90 border border-amber-500/30 rounded-2xl p-4">
-                    <span class="text-[11px] font-bold uppercase text-amber-500">Total Incoming SO</span>
-                    <div class="mt-2 flex items-baseline gap-2"><span id="kpiFefoSo" class="text-2xl sm:text-3xl font-black text-amber-500 font-mono">0</span><span class="text-xs text-slate-400">Jadwal</span></div>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 no-print">
-                <div class="surface-card lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
-                    <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-sky-500 mb-3">Distribusi Status Kedaluwarsa Batch</h2>
-                    <div class="relative h-[200px]"><canvas id="chartFefoStatus"></canvas></div>
-                </div>
-                <div class="surface-card lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
-                    <div>
-                        <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-500 mb-1">Filter Prioritas FEFO</h2>
-                        <p class="text-xs text-slate-400 mb-3">Cari item atau saring status batch untuk mempercepat pengambilan stok kritis.</p>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2.5">
-                        <div class="modern-soft-bg flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 text-[11px] font-bold">
-                            <button onclick="setGlobalShift(1)" id="fefoShift1" class="px-2.5 py-1.5 rounded-lg bg-[#800000] text-white">S1</button>
-                            <button onclick="setGlobalShift(2)" id="fefoShift2" class="px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-white">S2</button>
-                            <button onclick="setGlobalShift(3)" id="fefoShift3" class="px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-white">S3</button>
-                        </div>
-                        <input id="fefoSearch" type="text" oninput="renderFefo()" placeholder="Cari nama material atau tanggal..." class="surface-input flex-1 min-w-[200px] bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2 text-xs text-white outline-none">
-                        <div class="modern-soft-bg flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 text-[11px] font-bold">
-                            <button onclick="setFefoFilter('all')" id="fefoFltAll" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950">Semua</button>
-                            <button onclick="setFefoFilter('kritis')" id="fefoFltKritis" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white">Kritis</button>
-                            <button onclick="setFefoFilter('aman')" id="fefoFltAman" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white">Aman</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
-                <div class="modern-table-wrap print-card">
-                    <div class="modern-soft-bg px-4 py-3 border-b border-slate-800 text-xs font-extrabold uppercase tracking-wider flex justify-between no-print">
-                        <span class="modern-text-primary">Jadwal Permintaan &amp; Expired</span><span class="text-sky-500 font-mono">FEFO Priority</span>
-                    </div>
-                    <div class="overflow-x-auto">
-                        <table class="modern-table text-xs">
-                            <thead><tr class="uppercase text-[11px]"><th class="px-4 py-3 text-left">Tanggal Permintaan</th><th class="px-4 py-3 text-left">Material</th><th class="px-4 py-3 text-right">Expired</th></tr></thead>
-                            <tbody id="fefoLeftBody"></tbody>
-                        </table>
-                    </div>
-                </div>
-                <div class="modern-table-wrap print-card">
-                    <div class="modern-soft-bg px-4 py-3 border-b border-slate-800 text-xs font-extrabold uppercase tracking-wider flex justify-between no-print">
-                        <span class="modern-text-primary">Jadwal SO &amp; Tanggal Incoming</span><span class="text-amber-500 font-mono">Incoming Trace</span>
-                    </div>
-                    <div class="overflow-x-auto">
-                        <table class="modern-table text-xs">
-                            <thead><tr class="uppercase text-[11px]"><th class="px-4 py-3 text-left">Tanggal SO</th><th class="px-4 py-3 text-left">Material</th><th class="px-4 py-3 text-right">Tanggal Incoming</th></tr></thead>
-                            <tbody id="fefoRightBody"></tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ===================================================================== -->
-        <!-- 4. VIEW: KARTU STOCK WET                                              -->
-        <!-- ===================================================================== -->
-        <section id="view-card-wet" class="space-y-5 hidden">
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 no-print">
-                <div class="surface-card bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
-                    <span class="text-[11px] font-bold uppercase text-slate-400">Total Item Dipantau</span>
-                    <div class="mt-2 flex items-baseline gap-2"><span id="kpiTotalItems" class="modern-text-primary text-2xl sm:text-3xl font-black text-white font-mono">0</span><span class="text-xs text-slate-400">SKU Aktif</span></div>
-                </div>
-                <div class="surface-card bg-slate-900/90 border border-emerald-500/30 rounded-2xl p-4">
-                    <span class="text-[11px] font-bold uppercase text-emerald-500">Total Inbound (IN)</span>
-                    <div class="mt-2 flex items-baseline gap-1.5"><span id="kpiTotalIn" class="text-2xl sm:text-3xl font-black text-emerald-500 font-mono">0</span><span class="text-xs text-slate-400">Kg</span></div>
-                </div>
-                <div class="surface-card bg-slate-900/90 border border-rose-500/30 rounded-2xl p-4">
-                    <span class="text-[11px] font-bold uppercase text-rose-500">Total Outbound (OUT)</span>
-                    <div class="mt-2 flex items-baseline gap-1.5"><span id="kpiTotalOut" class="text-2xl sm:text-3xl font-black text-rose-500 font-mono">0</span><span class="text-xs text-slate-400">Kg</span></div>
-                </div>
-                <div class="surface-card bg-slate-900/90 border border-amber-500/40 rounded-2xl p-4">
-                    <span class="text-[11px] font-bold uppercase text-amber-500">Alert Stok Minus</span>
-                    <div class="mt-2 flex items-baseline gap-2"><span id="kpiMinusCount" class="text-2xl sm:text-3xl font-black text-amber-500 font-mono">0</span><span class="text-xs text-slate-400">Item</span></div>
-                </div>
-            </div>
-
-            <div class="surface-card bg-slate-900/90 border border-slate-800 rounded-2xl p-4 no-print">
-                <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-500 mb-3">Analisa Tren Saldo Akhir (Running Stock)</h2>
-                <div class="relative h-[240px]"><canvas id="chartRunningStock"></canvas></div>
-            </div>
-
-            <div class="surface-card bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 no-print">
-                <div class="flex flex-wrap items-center gap-2.5 flex-1">
-                    <div class="modern-soft-bg flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 text-[11px] font-bold">
-                        <button onclick="setGlobalShift(1)" id="cardShift1" class="px-2.5 py-1.5 rounded-lg bg-[#800000] text-white">Shift 1</button>
-                        <button onclick="setGlobalShift(2)" id="cardShift2" class="px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-white">Shift 2</button>
-                        <button onclick="setGlobalShift(3)" id="cardShift3" class="px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-white">Shift 3</button>
-                    </div>
-                    <input id="cardSearchInput" type="text" oninput="renderCardWet()" placeholder="Cari nama item raw material..." class="surface-input flex-1 min-w-[220px] max-w-sm bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2 text-xs text-white outline-none">
-                </div>
-                <div class="modern-soft-bg flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 text-[11px] font-bold">
-                    <button onclick="setFilterStatus('all')" id="fltAll" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950">Semua</button>
-                    <button onclick="setFilterStatus('safe')" id="fltSafe" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white">Stok Aman</button>
-                    <button onclick="setFilterStatus('minus')" id="fltMinus" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white">Stok Minus</button>
-                </div>
-            </div>
-
-            <div class="modern-table-wrap overflow-x-auto print-card">
-                <table class="modern-table text-xs sm:text-sm min-w-[920px]">
-                    <thead>
-                        <tr class="text-[11px] uppercase">
-                            <th class="px-4 py-3.5 text-left w-64">Nama Item</th>
-                            <th class="px-3 py-3.5 text-center w-20">Satuan</th>
-                            <th class="px-3 py-3.5 text-center w-24">Mutasi</th>
-                            <th class="px-3 py-3.5 text-right w-28">Saldo Awal</th>
-                            <th class="px-3 py-3.5 text-right w-28">01 Apr S1</th>
-                            <th class="px-3 py-3.5 text-right w-28">01 Apr S2</th>
-                            <th class="px-3 py-3.5 text-right w-28">01 Apr S3</th>
-                            <th class="px-4 py-3.5 text-right w-28">02 Apr S1</th>
-                        </tr>
-                    </thead>
-                    <tbody id="cardWetBody"></tbody>
-                </table>
-            </div>
-        </section>
-
+        <aside class="detail-card" id="detail" aria-live="polite">
+          <div class="detail-head">
+            <div class="detail-overline" id="detail-kicker">AREA TERPILIH · ZONA A</div>
+            <h2 class="detail-title" id="detail-title">Penyimpanan</h2>
+            <p class="detail-desc" id="detail-description">Area rak dan buffer penyimpanan yang ditafsirkan dari gambar CAD.</p>
+            <span class="detail-status"><span class="status-dot"></span><span id="detail-status">Status demo</span></span>
+          </div>
+          <div class="metrics" id="metrics"></div>
+          <div class="asset-section">
+            <div class="section-title">ASET / SUBAREA SKEMATIK</div>
+            <div class="asset-list" id="asset-list"></div>
+          </div>
+          <div class="product-section">
+            <div class="section-title">LAYOUT PRODUK · DIGITAL TWIN 3D</div>
+            <div class="product-grid" id="product-grid" aria-label="Pilih layout produk"></div>
+          </div>
+          <p class="demo-note">Informasi kondisi dan angka pada panel ini adalah data contoh untuk visualisasi UI, bukan pembacaan sensor atau data operasi aktual.</p>
+        </aside>
+      </section>
+      <p class="footer-note">Untuk digital twin operasional, hubungkan daftar aset terverifikasi dan data PLC/IoT. Gunakan file DWG dengan unit serta koordinat yang diketahui untuk mengkalibrasi posisi dan skala.</p>
     </main>
+  </div>
 
-    <script>
-        // =====================================================================
-        // DATA TERPUSAT
-        // =====================================================================
-        const masterData = [
-            { ket: 'PRODUKSI KM • WET AYAM', kategori: 'Sayur', nama: 'Bawang Bombay - Cp', sat: 'Kg', s1: 'GR', s2: 'KG', s3: 'Krat', konv: 20, pallet: 480 },
-            { ket: 'PRODUKSI KP • WET AYAM', kategori: 'Sayur', nama: 'Bawang Putih - Cp', sat: 'Kg', s1: 'GR', s2: 'KG', s3: 'Krat', konv: 20, pallet: 480 },
-            { ket: 'PRODUKSI SIOMAY • WET AYAM', kategori: 'Chilled', nama: 'Ayam Dada Fillet Chilled - Cp', sat: 'Kg', s1: 'GR', s2: 'KG', s3: 'Krat', konv: 20, pallet: 800 },
-            { ket: 'PRODUKSI PENTOL • WET AYAM', kategori: 'Chilled', nama: 'Ayam Paha Fillet Chilled - Cp', sat: 'Kg', s1: 'GR', s2: 'KG', s3: 'Krat', konv: 20, pallet: 800 },
-            { ket: 'PRODUKSI AP • WET SAYUR', kategori: 'Frozen', nama: 'Ayam Dada Fillet Frozen - Cp', sat: 'Kg', s1: 'GR', s2: 'KG', s3: 'Krat', konv: 10, pallet: 450 },
-            { ket: 'PRODUKSI ACIN • WET SAYUR', kategori: 'Frozen', nama: 'Ayam Paha Fillet Frozen - Cp', sat: 'Kg', s1: 'GR', s2: 'KG', s3: 'Krat', konv: 10, pallet: 450 },
-            { ket: 'PRODUKSI UK • WET SAYUR', kategori: 'Frozen', nama: 'Jamur Hitam (Shitake) Basah - Cp', sat: 'Kg', s1: 'GR', s2: 'PACK', s3: 'Krat', konv: 1, pallet: 320 },
-            { ket: 'PRODUKSI LUMPIA • WET LAIN', kategori: 'Frozen', nama: 'Udang Kupas - Cp (1 kg)', sat: 'Pack', s1: 'GR', s2: 'KG', s3: 'PACK', konv: 1, pallet: 360 },
-            { ket: 'PRODUKSI ISP • WET LAIN', kategori: 'Frozen', nama: 'Udang Kupas - Cp (0,9 kg)', sat: 'Pack', s1: 'GR', s2: 'KG', s3: 'Krat', konv: 0.9, pallet: 570 },
-            { ket: 'PACKING • DRY READY', kategori: 'Sayur', nama: 'Wortel - Cp', sat: 'Kg', s1: 'GR', s2: 'KG', s3: 'Krat', konv: 20, pallet: 440 },
-            { ket: 'TRIAL ACIN • WET AYAM', kategori: 'Dry RM', nama: 'Garam - Cp', sat: 'Kg', s1: 'GR', s2: 'KG', s3: 'PACK', konv: 10, pallet: 1000 }
-        ];
+  <section class="product-viewer" id="product-viewer" role="dialog" aria-modal="true" aria-labelledby="viewer-title" hidden>
+    <header class="viewer-head">
+      <div class="viewer-title" id="viewer-title">Digital Twin produk</div>
+      <div class="viewer-actions">
+        <a class="viewer-link" id="open-twin-tab" href="../timbangan.html" target="_blank" rel="noopener">Buka tab baru ↗</a>
+        <button class="viewer-close" id="close-viewer" type="button" aria-label="Kembali ke layout gedung">Kembali ke gedung</button>
+      </div>
+    </header>
+    <iframe class="product-frame" id="product-frame" title="Model digital twin produk" loading="lazy"></iframe>
+  </section>
 
-        const shiftData = {
-            1: {
-                ayam: [
-                    { nama: 'Ayam Dada Fillet Chilled - Cp', sat: 'Kg', ready: 14612, beku: 0, hold: 0, waste: 0 },
-                    { nama: 'Ayam Paha Fillet Chilled - Cp', sat: 'Kg', ready: 14160, beku: 0, hold: 0, waste: 0 },
-                    { nama: 'Ayam Dada Fillet Frozen - Cp', sat: 'Kg', ready: 0, beku: 0, hold: 0, waste: 0 },
-                    { nama: 'Ayam Paha Fillet Frozen - Cp', sat: 'Kg', ready: 0, beku: 85, hold: 0, waste: 0 }
-                ],
-                sayur: [
-                    { nama: 'Bawang Bombay - Cp', sat: 'Kg', ready: 306, hold: 0, waste: 0 },
-                    { nama: 'Bawang Putih - Cp', sat: 'Kg', ready: 313.06, hold: 0, waste: 0 },
-                    { nama: 'Es Serut - Cp', sat: 'Ball', ready: 0, hold: 0, waste: 0 },
-                    { nama: 'Jamur Hitam (Shitake) Basah - Cp', sat: 'Kg', ready: 0, hold: 0, waste: 0 },
-                    { nama: 'Kulit Tahu Kecil - Cp', sat: 'Lembar', ready: 2325200, hold: 0, waste: 0 },
-                    { nama: 'Udang Kupas - Cp (1 kg)', sat: 'Pack', ready: 0, hold: 0, waste: 0 },
-                    { nama: 'Udang Kupas - Cp (0,9 kg)', sat: 'Kg', ready: 0, hold: 0, waste: 0 },
-                    { nama: 'Wortel - Cp', sat: 'Kg', ready: 300, hold: 0, waste: 124.69 }
-                ]
-            },
-            2: {
-                ayam: [
-                    { nama: 'Ayam Dada Fillet Chilled - Cp', sat: 'Kg', ready: 16726, beku: 0, hold: 0, waste: 0 },
-                    { nama: 'Ayam Paha Fillet Chilled - Cp', sat: 'Kg', ready: 16677, beku: 0, hold: 0, waste: 0 },
-                    { nama: 'Ayam Dada Fillet Frozen - Cp', sat: 'Kg', ready: 0, beku: 120, hold: 0, waste: 0 },
-                    { nama: 'Ayam Paha Fillet Frozen - Cp', sat: 'Kg', ready: 0, beku: 85, hold: 0, waste: 0 }
-                ],
-                sayur: [
-                    { nama: 'Bawang Bombay - Cp', sat: 'Kg', ready: 485.58, hold: 0, waste: 0 },
-                    { nama: 'Bawang Putih - Cp', sat: 'Kg', ready: 380, hold: 0, waste: 0 },
-                    { nama: 'Es Serut - Cp', sat: 'Ball', ready: 12, hold: 0, waste: 0 },
-                    { nama: 'Jamur Hitam (Shitake) Basah - Cp', sat: 'Kg', ready: 80, hold: 0, waste: 0 },
-                    { nama: 'Kulit Tahu Kecil - Cp', sat: 'Lembar', ready: 2240000, hold: 0, waste: 0 },
-                    { nama: 'Udang Kupas - Cp (1 kg)', sat: 'Pack', ready: 120, hold: 0, waste: 0 },
-                    { nama: 'Udang Kupas - Cp (0,9 kg)', sat: 'Kg', ready: 90, hold: 0, waste: 0 },
-                    { nama: 'Wortel - Cp', sat: 'Kg', ready: 420, hold: 0, waste: 12 }
-                ]
-            },
-            3: {
-                ayam: [
-                    { nama: 'Ayam Dada Fillet Chilled - Cp', sat: 'Kg', ready: 9899, beku: 0, hold: 0, waste: 0 },
-                    { nama: 'Ayam Paha Fillet Chilled - Cp', sat: 'Kg', ready: 13719, beku: 0, hold: 0, waste: 0 },
-                    { nama: 'Ayam Dada Fillet Frozen - Cp', sat: 'Kg', ready: 0, beku: 120, hold: 0, waste: 0 },
-                    { nama: 'Ayam Paha Fillet Frozen - Cp', sat: 'Kg', ready: 0, beku: 85, hold: 0, waste: 0 }
-                ],
-                sayur: [
-                    { nama: 'Bawang Bombay - Cp', sat: 'Kg', ready: 463.58, hold: 0, waste: 0 },
-                    { nama: 'Bawang Putih - Cp', sat: 'Kg', ready: 340, hold: 0, waste: 0 },
-                    { nama: 'Es Serut - Cp', sat: 'Ball', ready: 10, hold: 0, waste: 0 },
-                    { nama: 'Jamur Hitam (Shitake) Basah - Cp', sat: 'Kg', ready: 60, hold: 0, waste: 0 },
-                    { nama: 'Kulit Tahu Kecil - Cp', sat: 'Lembar', ready: 2150000, hold: 0, waste: 0 },
-                    { nama: 'Udang Kupas - Cp (1 kg)', sat: 'Pack', ready: 100, hold: 0, waste: 0 },
-                    { nama: 'Udang Kupas - Cp (0,9 kg)', sat: 'Kg', ready: 75, hold: 0, waste: 0 },
-                    { nama: 'Wortel - Cp', sat: 'Kg', ready: 390, hold: 0, waste: 0 }
-                ]
-            }
-        };
+  <script>
+    const areas = {
+      storage: {
+        kicker: 'AREA TERPILIH · ZONA A',
+        title: 'Penyimpanan',
+        description: 'Area rak dan buffer penyimpanan yang ditafsirkan dari gambar CAD.',
+        status: 'Status demo',
+        metrics: [['Kondisi', 'Normal', ''], ['Sensor', 'Demo', ''], ['Suhu', '—', 'belum tersedia'], ['Aset', 'Skema', 'belum diverifikasi']],
+        assets: [['Rak penyimpanan', 'Subarea skematik'], ['Buffer material', 'Subarea skematik']]
+      },
+      production: {
+        kicker: 'AREA TERPILIH · ZONA B',
+        title: 'Area Produksi',
+        description: 'Enam jalur kerja ditampilkan sebagai interpretasi awal, bukan identifikasi mesin dari CAD.',
+        status: 'Layout skematik',
+        metrics: [['Jalur', '06', 'skema'], ['Kondisi', 'Demo', 'simulasi'], ['Cycle time', '—', 'belum tersedia'], ['Output', '—', 'belum tersedia']],
+        assets: [['Line 01–02', 'Mesin / meja kerja (skema)'], ['Line 03–04', 'Mesin / meja kerja (skema)'], ['Line 05–06', 'Mesin / meja kerja (skema)']]
+      },
+      support: {
+        kicker: 'AREA TERPILIH · ZONA C',
+        title: 'Ruang Pendukung',
+        description: 'Zona ruang servis dan utilitas yang digambarkan secara umum mengikuti pembagian pada denah.',
+        status: 'Perlu verifikasi',
+        metrics: [['Kondisi', 'Demo', 'simulasi'], ['Sensor', '—', 'belum terhubung'], ['Suhu', '—', 'belum tersedia'], ['Aset', 'Skema', 'belum diverifikasi']],
+        assets: [['Utilitas', 'Ruang skematik'], ['Ruang servis', 'Ruang skematik']]
+      },
+      packing: {
+        kicker: 'AREA TERPILIH · ZONA D',
+        title: 'Packing & Buffer',
+        description: 'Area akhir proses dan buffer produk jadi pada visualisasi konseptual.',
+        status: 'Layout skematik',
+        metrics: [['Kondisi', 'Demo', 'simulasi'], ['Sensor', '—', 'belum terhubung'], ['Output', '—', 'belum tersedia'], ['Aset', 'Skema', 'belum diverifikasi']],
+        assets: [['Meja packing', 'Aset skematik'], ['Buffer produk', 'Subarea skematik']]
+      }
+    };
 
-        const fefoByShift = {
-            1: {
-                left: [
-                    { tgl: '31-Maret-2026', mat: 'Ayam Dada Fillet Chilled - Cp Total', exp: '', total: true },
-                    { tgl: '31-Maret-2026', mat: 'Ayam Paha Fillet Chilled - Cp', exp: '2-Apr-2026' },
-                    { tgl: '31-Maret-2026', mat: 'Ayam Paha Fillet Chilled - Cp', exp: '3-Apr-2026' },
-                    { tgl: '31-Maret-2026', mat: 'Jamur Hitam (Shitake) Basah - Cp', exp: '' },
-                    { tgl: '31-Maret-2026', mat: 'Udang Kupas - Cp (0,9 kg)', exp: '3-Mar-2027' },
-                    { tgl: '1-April-2026', mat: 'Ayam Paha Fillet Chilled - Cp', exp: '2-Apr-2026' },
-                    { tgl: '1-April-2026', mat: 'Kulit Tahu Kecil - Cp', exp: '23-Nov-2026' },
-                    { tgl: '1-April-2026', mat: 'Udang Kupas - Cp (0,9 kg)', exp: '3-Apr-2026' }
-                ],
-                right: [
-                    { so: '19-Jul-2007', mat: 'Ayam Dada Fillet Chilled - Cp', inc: '30-Apr-2026', highlight: true },
-                    { so: '21-Jul-2007', mat: 'Ayam Paha Fillet Chilled - Cp', inc: '30-Apr-2026' },
-                    { so: '23-Jul-2007', mat: 'Udang Kupas - Cp (0,9 kg)', inc: '9-Apr-2026' },
-                    { so: '27-Jul-2007', mat: 'Kulit Tahu Kecil - Cp', inc: '10-Mar-2026' }
-                ]
-            },
-            2: {
-                left: [
-                    { tgl: '01-April-2026', mat: 'Ayam Dada Fillet Chilled - Cp Total', exp: '', total: true },
-                    { tgl: '01-April-2026', mat: 'Ayam Dada Fillet Chilled - Cp', exp: '4-Apr-2026' },
-                    { tgl: '01-April-2026', mat: 'Ayam Paha Fillet Frozen - Cp', exp: '12-Des-2026' },
-                    { tgl: '01-April-2026', mat: 'Bawang Bombay - Cp', exp: '18-Mei-2026' },
-                    { tgl: '02-April-2026', mat: 'Udang Kupas - Cp (1 kg)', exp: '20-Nov-2026' }
-                ],
-                right: [
-                    { so: '22-Jul-2007', mat: 'Ayam Dada Fillet Chilled - Cp', inc: '01-Apr-2026', highlight: true },
-                    { so: '24-Jul-2007', mat: 'Ayam Paha Fillet Frozen - Cp', inc: '02-Apr-2026' },
-                    { so: '28-Jul-2007', mat: 'Bawang Bombay - Cp', inc: '03-Apr-2026' }
-                ]
-            },
-            3: {
-                left: [
-                    { tgl: '02-April-2026', mat: 'Ayam Paha Fillet Chilled - Cp Total', exp: '', total: true },
-                    { tgl: '02-April-2026', mat: 'Ayam Dada Fillet Frozen - Cp', exp: '15-Jan-2027' },
-                    { tgl: '02-April-2026', mat: 'Wortel - Cp', exp: '6-Apr-2026' },
-                    { tgl: '02-April-2026', mat: 'Bawang Putih - Cp', exp: '25-Okt-2026' },
-                    { tgl: '02-April-2026', mat: 'Kulit Tahu Kecil - Cp', exp: '30-Nov-2026' }
-                ],
-                right: [
-                    { so: '25-Jul-2007', mat: 'Ayam Paha Fillet Chilled - Cp', inc: '02-Apr-2026', highlight: true },
-                    { so: '29-Jul-2007', mat: 'Wortel - Cp', inc: '01-Apr-2026' },
-                    { so: '30-Jul-2007', mat: 'Bawang Putih - Cp', inc: '02-Apr-2026' }
-                ]
-            }
-        };
+    const productLayouts = [
+      { id: 'pentol', name: 'Pentol', code: 'UR' },
+      { id: 'lumpia', name: 'Lumpia', code: 'LMP' },
+      { id: 'siomay', name: 'Siomay', code: 'SMY' },
+      { id: 'uk', name: 'Udang Keju', code: 'UK' },
+      { id: 'kp', name: 'Kulit Pangsit', code: 'KP' },
+      { id: 'acin', name: 'Ayam Cincang', code: 'ACIN' },
+      { id: 'ap', name: 'Adonan Pangsit', code: 'AP' },
+      { id: 'box', name: 'Packing Luar & Box', code: 'BOX' }
+    ];
 
-        const cardItemsByShift = {
-            1: [
-                { nama: 'Ayam Dada Fillet Chilled - Cp', sat: 'Kg', saldo: 6151, in: [0, 17001, 5580, 2374], out: [2870, 3556, 12407, 3511] },
-                { nama: 'Ayam Dada Fillet Frozen - Cp', sat: 'Kg', saldo: 0, in: [0, 0, 0, 0], out: [0, 0, 0, 0] },
-                { nama: 'Ayam Paha Fillet Chilled - Cp', sat: 'Kg', saldo: 14942, in: [0, 4452, 2774, 972], out: [905, 1812, 5732, 910] },
-                { nama: 'Ayam Paha Fillet Frozen - Cp', sat: 'Kg', saldo: 0, in: [0, 0, 0, 0], out: [0, 0, 0, 0] },
-                { nama: 'Bawang Bombay - Cp', sat: 'Kg', saldo: 485, in: [0, 550, 0, 0], out: [384, 165.42, 22, 493] }
-            ],
-            2: [
-                { nama: 'Ayam Dada Fillet Chilled - Cp', sat: 'Kg', saldo: 8420, in: [12500, 6400, 4100, 3200], out: [4800, 5200, 6100, 2900] },
-                { nama: 'Ayam Dada Fillet Frozen - Cp', sat: 'Kg', saldo: 300, in: [120, 0, 0, 0], out: [80, 40, 0, 0] },
-                { nama: 'Ayam Paha Fillet Chilled - Cp', sat: 'Kg', saldo: 12100, in: [3800, 5200, 1900, 1400], out: [2100, 3200, 2800, 1600] },
-                { nama: 'Bawang Bombay - Cp', sat: 'Kg', saldo: 610, in: [420, 0, 250, 0], out: [180, 240, 150, 110] }
-            ],
-            3: [
-                { nama: 'Ayam Dada Fillet Chilled - Cp', sat: 'Kg', saldo: 9899, in: [4200, 8100, 2900, 1800], out: [3100, 4600, 3500, 2200] },
-                { nama: 'Ayam Paha Fillet Chilled - Cp', sat: 'Kg', saldo: 13719, in: [2400, 3100, 1800, 900], out: [2900, 2100, 2400, 1500] },
-                { nama: 'Wortel - Cp', sat: 'Kg', saldo: 390, in: [200, 0, 150, 0], out: [140, 180, 220, 260] },
-                { nama: 'Bawang Putih - Cp', sat: 'Kg', saldo: 340, in: [180, 0, 120, 0], out: [95, 110, 85, 70] }
-            ]
-        };
+    const floorplan = document.getElementById('floorplan');
+    const productViewer = document.getElementById('product-viewer');
+    const productFrame = document.getElementById('product-frame');
+    const closeViewerButton = document.getElementById('close-viewer');
+    let lastProductButton = null;
+    let activeZone = 'storage';
+    let activeAsset = '';
+    let zoom = 1;
 
-        let activeShift = 1;
-        let isLightMode = false;
+    function productTwinUrl(productId) {
+      const url = new URL('../timbangan.html', window.location.href);
+      url.searchParams.set('product', productId);
+      url.searchParams.set('mode', 'existing');
+      return url.href;
+    }
 
-        function toggleTheme() {
-            isLightMode = !isLightMode;
-            document.body.classList.toggle('light-mode', isLightMode);
-            document.getElementById('themeIcon').textContent = isLightMode ? '🌙' : '☀️';
-            document.getElementById('themeLabel').textContent = isLightMode ? 'Dark Mode' : 'Light Mode';
-            // Refresh charts so legend/axis text adapts cleanly
-            renderMasterCharts();
-            renderWetCharts();
-            renderFefo();
-            renderCardWetChart();
+    function openProductTwin(product, button) {
+      const twinUrl = productTwinUrl(product.id);
+      document.getElementById('viewer-title').textContent = `Digital Twin CP 3 · ${product.name} (${product.code})`;
+      document.getElementById('open-twin-tab').href = twinUrl;
+      lastProductButton = button;
+      productViewer.hidden = false;
+      document.body.classList.add('viewer-open');
+      productFrame.src = twinUrl;
+      closeViewerButton.focus();
+    }
+
+    function closeProductTwin() {
+      productViewer.hidden = true;
+      productFrame.removeAttribute('src');
+      document.body.classList.remove('viewer-open');
+      if (lastProductButton) lastProductButton.focus();
+    }
+
+    const productGrid = document.getElementById('product-grid');
+    productGrid.replaceChildren(...productLayouts.map((product) => {
+      const button = document.createElement('button');
+      button.className = 'product-button';
+      button.type = 'button';
+      button.setAttribute('aria-label', `Buka digital twin ${product.name}`);
+      const info = document.createElement('span');
+      const name = document.createElement('span');
+      name.className = 'product-name';
+      name.textContent = product.name;
+      const code = document.createElement('span');
+      code.className = 'product-code';
+      code.textContent = product.code;
+      info.append(name, code);
+      const openLabel = document.createElement('span');
+      openLabel.className = 'product-open';
+      openLabel.textContent = '3D ↗';
+      button.append(info, openLabel);
+      button.addEventListener('click', () => openProductTwin(product, button));
+      return button;
+    }));
+
+    closeViewerButton.addEventListener('click', closeProductTwin);
+    productViewer.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closeProductTwin();
+    });
+
+    function renderArea(zoneId) {
+      const area = areas[zoneId];
+      if (!area) return;
+      activeZone = zoneId;
+      document.querySelectorAll('.zone[data-zone]').forEach((zone) => {
+        zone.classList.toggle('selected', zone.dataset.zone === zoneId);
+      });
+      document.getElementById('detail-kicker').textContent = area.kicker;
+      document.getElementById('detail-title').textContent = activeAsset || area.title;
+      document.getElementById('detail-description').textContent = activeAsset
+        ? `Aset ini berada di ${area.title.toLowerCase()}. Identitas dan spesifikasi perlu diverifikasi terhadap daftar aset aktual.`
+        : area.description;
+      document.getElementById('detail-status').textContent = area.status;
+      const metrics = document.getElementById('metrics');
+      metrics.replaceChildren(...area.metrics.map(([label, value, unit]) => {
+        const card = document.createElement('div');
+        card.className = 'metric';
+        const heading = document.createElement('div');
+        heading.className = 'metric-label';
+        heading.textContent = label;
+        const reading = document.createElement('div');
+        reading.className = 'metric-value';
+        reading.textContent = value;
+        if (unit) {
+          const suffix = document.createElement('span');
+          suffix.className = 'metric-unit';
+          suffix.textContent = unit;
+          reading.append(suffix);
         }
+        card.append(heading, reading);
+        return card;
+      }));
+      const assetList = document.getElementById('asset-list');
+      assetList.replaceChildren(...area.assets.map(([name, type]) => {
+        const row = document.createElement('div');
+        row.className = 'asset-row';
+        const info = document.createElement('div');
+        const label = document.createElement('div');
+        label.className = 'asset-name';
+        label.textContent = name;
+        const subtype = document.createElement('div');
+        subtype.className = 'asset-type';
+        subtype.textContent = type;
+        info.append(label, subtype);
+        const state = document.createElement('span');
+        state.className = 'asset-state';
+        state.textContent = 'Demo';
+        row.append(info, state);
+        return row;
+      }));
+    }
 
-        function setGlobalShift(no) {
-            activeShift = no;
-            setShift(no);
-            renderFefo();
-            renderCardWet();
-            renderCardWetChart();
-        }
+    function selectFromElement(element) {
+      const zoneId = element.dataset.zone;
+      if (!zoneId || !areas[zoneId]) return;
+      activeAsset = element.dataset.asset || '';
+      renderArea(zoneId);
+    }
 
-        // =====================================================================
-        // NAVIGASI SUBMENU BAR
-        // =====================================================================
-        const submenuMeta = {
-            'master': { title: 'MASTER DATABASE RAW MATERIAL', subtitle: 'Standar Satuan Lapangan, Konversi GIS, dan Kapasitas Qty per Pallet' },
-            'wet': { title: 'STOCK WET & OCCUPANCY SUMMARY', subtitle: 'Daily Summary Raw Material Chilled, Frozen, Sayur & Utilisasi Pallet per Shift' },
-            'fefo': { title: 'DASHBOARD FEFO', subtitle: 'Monitoring Prioritas Expired (First Expired First Out) & Tanggal Incoming SO' },
-            'card-wet': { title: 'KARTU STOCK WET', subtitle: 'Monitoring Mutasi Masuk (In), Keluar (Out) & Saldo Akhir (Stock) per Shift' }
-        };
+    floorplan.addEventListener('click', (event) => {
+      const element = event.target.closest('.asset[data-zone], .zone[data-zone]');
+      if (element) selectFromElement(element);
+    });
+    floorplan.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      const element = event.target.closest('.asset[data-zone], .zone[data-zone]');
+      if (!element) return;
+      event.preventDefault();
+      selectFromElement(element);
+    });
 
-        function switchSubmenu(key) {
-            Object.keys(submenuMeta).forEach(k => {
-                document.getElementById('view-' + k).classList.toggle('hidden', k !== key);
-                const tab = document.getElementById('tab-' + k);
-                tab.className = k === key
-                    ? 'px-4 py-2 rounded-xl bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20 whitespace-nowrap transition flex items-center gap-1.5'
-                    : 'nav-pill-idle px-4 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white whitespace-nowrap transition flex items-center gap-1.5';
-            });
-            document.getElementById('pageTitle').textContent = submenuMeta[key].title;
-            document.getElementById('pageSubtitle').textContent = submenuMeta[key].subtitle;
+    function setZoom(nextZoom) {
+      zoom = Math.min(1.4, Math.max(.8, nextZoom));
+      floorplan.style.transform = `scale(${zoom})`;
+      document.getElementById('zoom-label').textContent = `${Math.round(zoom * 100)}%`;
+    }
 
-            setTimeout(() => {
-                if (key === 'master') renderMasterCharts();
-                if (key === 'wet') renderWetCharts();
-                if (key === 'fefo') renderFefo();
-                if (key === 'card-wet') renderCardWetChart();
-            }, 40);
-        }
+    document.getElementById('zoom-in').addEventListener('click', () => setZoom(zoom + .1));
+    document.getElementById('zoom-out').addEventListener('click', () => setZoom(zoom - .1));
+    document.getElementById('zoom-reset').addEventListener('click', () => setZoom(1));
+    document.getElementById('toggle-sensors').addEventListener('change', (event) => {
+      floorplan.classList.toggle('show-sensors', event.target.checked);
+    });
+    document.getElementById('toggle-flow').addEventListener('change', (event) => {
+      floorplan.querySelectorAll('.flow').forEach((flow) => {
+        flow.style.display = event.target.checked ? '' : 'none';
+      });
+    });
 
-        // =====================================================================
-        // HELPER & RENDER TABEL
-        // =====================================================================
-        function fmt(n) { return parseFloat(Number(n).toFixed(2)).toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
+    function updateClock() {
+      document.getElementById('clock').textContent = new Intl.DateTimeFormat('id-ID', {
+        hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Asia/Jakarta'
+      }).format(new Date()) + ' WIB';
+    }
 
-        function renderMasterTable() {
-            const q = (document.getElementById('masterSearch').value || '').toLowerCase();
-            const cat = document.getElementById('masterCatFilter').value;
-            const catColor = {
-                Chilled: 'bg-cyan-400 text-slate-950',
-                Frozen: 'bg-blue-500 text-white',
-                Sayur: 'bg-emerald-400 text-slate-950',
-                'Dry RM': 'bg-lime-400 text-slate-950'
-            };
-
-            document.getElementById('statTotal').textContent = masterData.length;
-            document.getElementById('statChilled').textContent = masterData.filter(d => d.kategori === 'Chilled').length;
-            document.getElementById('statFrozen').textContent = masterData.filter(d => d.kategori === 'Frozen').length;
-            document.getElementById('statOther').textContent = masterData.filter(d => d.kategori === 'Sayur' || d.kategori === 'Dry RM').length;
-
-            document.getElementById('masterBody').innerHTML = masterData
-                .filter(d => (!cat || d.kategori === cat) && (d.nama.toLowerCase().includes(q) || d.kategori.toLowerCase().includes(q)))
-                .map(d => `
-                    <tr>
-                        <td class="px-4 py-3 modern-text-muted text-slate-400 font-medium">${d.ket}</td>
-                        <td class="px-3 py-3 text-center"><span class="px-2.5 py-1 rounded-full font-bold text-[10px] tracking-wide ${catColor[d.kategori] || 'bg-slate-600'}">${d.kategori}</span></td>
-                        <td class="px-4 py-3 modern-text-primary font-bold text-white">${d.nama}</td>
-                        <td class="px-3 py-3 text-center font-mono text-slate-400">${d.sat}</td>
-                        <td class="px-3 py-3 text-center text-slate-400">${d.s1}</td>
-                        <td class="px-3 py-3 text-center modern-text-primary font-semibold">${d.s2}</td>
-                        <td class="px-3 py-3 text-center modern-text-primary font-semibold">${d.s3}</td>
-                        <td class="px-3 py-3 text-center font-mono font-bold text-amber-500">${d.konv}</td>
-                        <td class="px-4 py-3 text-right font-mono font-extrabold text-sky-500">${d.pallet}</td>
-                    </tr>
-                `).join('');
-        }
-
-        function setShift(no) {
-            activeShift = no;
-            const shiftColors = { 1: 'bg-[#800000] border-red-400', 2: 'bg-blue-700 border-blue-400', 3: 'bg-emerald-700 border-emerald-400' };
-            [1, 2, 3].forEach(i => {
-                document.getElementById('btnShift' + i).className = i === no
-                    ? `px-4 py-2 rounded-xl ${shiftColors[i]} text-white border`
-                    : 'px-4 py-2 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700';
-                const fBtn = document.getElementById('fefoShift' + i);
-                if (fBtn) fBtn.className = i === no ? `px-2.5 py-1.5 rounded-lg ${shiftColors[i]} text-white` : 'px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-white';
-                const cBtn = document.getElementById('cardShift' + i);
-                if (cBtn) cBtn.className = i === no ? `px-2.5 py-1.5 rounded-lg ${shiftColors[i]} text-white` : 'px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-white';
-            });
-            const headerBg = { 1: 'bg-[#800000]', 2: 'bg-blue-700', 3: 'bg-emerald-700' }[no];
-            document.getElementById('shiftLabelAyam').className = `px-2.5 py-1 rounded-lg ${headerBg} text-white text-[11px] font-black uppercase tracking-wider`;
-            document.getElementById('shiftLabelSayur').className = `px-2.5 py-1 rounded-lg ${headerBg} text-white text-[11px] font-black uppercase tracking-wider`;
-            document.getElementById('shiftLabelAyam').textContent = 'SHIFT ' + no;
-            document.getElementById('shiftLabelSayur').textContent = 'SHIFT ' + no;
-
-            const d = shiftData[no];
-            document.getElementById('wetAyamBody').innerHTML = d.ayam.map((it) => {
-                const total = parseFloat((it.ready + it.beku + it.hold + it.waste).toFixed(2));
-                return `<tr>
-                    <td class="px-4 py-3 modern-text-primary font-semibold">${it.nama}</td>
-                    <td class="px-3 py-3 text-center"><span class="px-2 py-0.5 rounded-md modern-soft-bg bg-slate-800 text-[11px] font-mono text-slate-400">${it.sat}</span></td>
-                    <td class="px-3 py-3 text-right font-mono text-emerald-500 font-semibold">${fmt(it.ready)}</td>
-                    <td class="px-3 py-3 text-right font-mono text-sky-500">${fmt(it.beku)}</td>
-                    <td class="px-3 py-3 text-right font-mono text-amber-500">${fmt(it.hold)}</td>
-                    <td class="px-3 py-3 text-right font-mono text-rose-500">${fmt(it.waste)}</td>
-                    <td class="modern-total-cell px-4 py-3 text-right font-mono font-extrabold">${fmt(total)}</td>
-                </tr>`;
-            }).join('');
-
-            document.getElementById('wetSayurBody').innerHTML = d.sayur.map((it) => {
-                const total = parseFloat((it.ready + it.hold + it.waste).toFixed(2));
-                return `<tr>
-                    <td class="px-4 py-3 modern-text-primary font-semibold">${it.nama}</td>
-                    <td class="px-3 py-3 text-center"><span class="px-2 py-0.5 rounded-md modern-soft-bg bg-slate-800 text-[11px] font-mono text-slate-400">${it.sat}</span></td>
-                    <td class="px-3 py-3 text-right font-mono text-emerald-500 font-semibold">${fmt(it.ready)}</td>
-                    <td class="px-3 py-3 text-right font-mono text-amber-500">${fmt(it.hold)}</td>
-                    <td class="px-3 py-3 text-right font-mono text-rose-500">${fmt(it.waste)}</td>
-                    <td class="modern-total-cell px-4 py-3 text-right font-mono font-extrabold">${fmt(total)}</td>
-                </tr>`;
-            }).join('');
-        }
-
-        function updateDateLabel() {
-            const val = document.getElementById('wetDatePicker').value;
-            if (!val) return;
-            const [y, m, d] = val.split('-');
-            document.getElementById('occDateHeader').textContent = `${d}/${m}/${y}`;
-        }
-
-        let fefoFilter = 'all';
-        function setFefoFilter(val) {
-            fefoFilter = val;
-            const map = { all: 'fefoFltAll', kritis: 'fefoFltKritis', aman: 'fefoFltAman' };
-            Object.entries(map).forEach(([k, id]) => {
-                document.getElementById(id).className = k === val
-                    ? 'px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950'
-                    : 'px-3 py-1.5 rounded-lg text-slate-400 hover:text-white';
-            });
-            renderFefo();
-        }
-
-        let chartFefoInstance = null;
-        function renderFefo() {
-            const q = (document.getElementById('fefoSearch').value || '').toLowerCase();
-            const currentFefo = fefoByShift[activeShift] || fefoByShift[1];
-            const fefoLeftCur = currentFefo.left;
-            const fefoRightCur = currentFefo.right;
-            const kritisCount = fefoLeftCur.filter(r => r.exp && r.exp.includes('Apr-2026')).length;
-            const amanCount = fefoLeftCur.filter(r => r.exp && !r.exp.includes('Apr-2026')).length;
-            const tanpaExp = fefoLeftCur.length - kritisCount - amanCount;
-
-            document.getElementById('kpiFefoTotal').textContent = fefoLeftCur.length;
-            document.getElementById('kpiFefoKritis').textContent = kritisCount;
-            document.getElementById('kpiFefoAman').textContent = amanCount;
-            document.getElementById('kpiFefoSo').textContent = fefoRightCur.length;
-
-            document.getElementById('fefoLeftBody').innerHTML = fefoLeftCur
-                .filter(r => {
-                    const matchQ = r.mat.toLowerCase().includes(q) || r.tgl.toLowerCase().includes(q);
-                    const isKritis = r.exp && r.exp.includes('Apr-2026');
-                    const isAman = r.exp && !r.exp.includes('Apr-2026');
-                    return matchQ && (fefoFilter === 'all' || (fefoFilter === 'kritis' && isKritis) || (fefoFilter === 'aman' && isAman));
-                })
-                .map(r => {
-                    let badge = '<span class="text-slate-400">-</span>';
-                    if (r.exp) {
-                        const isKritis = r.exp.includes('Apr-2026');
-                        badge = isKritis
-                            ? `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-black text-[10px] mr-1">KRITIS</span><span class="font-mono font-bold text-rose-700">${r.exp}</span>`
-                            : `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-black text-[10px] mr-1">AMAN</span><span class="font-mono font-semibold text-slate-900">${r.exp}</span>`;
-                    }
-                    return `<tr class="${r.total ? 'modern-soft-bg font-bold' : ''}">
-                        <td class="px-4 py-2.5 text-left font-mono modern-text-muted text-slate-400">${r.tgl}</td>
-                        <td class="px-4 py-2.5 modern-text-primary">${r.total ? '⊞' : '⊟'} ${r.mat}</td>
-                        <td class="px-4 py-2.5 text-right">${badge}</td>
-                    </tr>`;
-                }).join('');
-
-            document.getElementById('fefoRightBody').innerHTML = fefoRightCur
-                .filter(r => r.mat.toLowerCase().includes(q) || r.so.toLowerCase().includes(q))
-                .map(r => `<tr class="${r.highlight ? 'modern-soft-bg font-semibold' : ''}">
-                    <td class="px-4 py-2.5 text-left font-mono modern-text-muted text-slate-400">${r.so}</td>
-                    <td class="px-4 py-2.5 modern-text-primary">⊟ ${r.mat}</td>
-                    <td class="px-4 py-2.5 text-right font-mono font-bold text-amber-500">${r.inc}</td>
-                </tr>`).join('');
-
-            if (typeof Chart !== 'undefined') {
-                const ctx = document.getElementById('chartFefoStatus');
-                if (chartFefoInstance) chartFefoInstance.destroy();
-                chartFefoInstance = new Chart(ctx, {
-                    type: 'doughnut',
-                    data: {
-                        labels: ['Kritis (Apr 2026)', 'Aman (> 6 Bln)', 'Tanpa Exp / Total'],
-                        datasets: [{ data: [kritisCount, amanCount, tanpaExp], backgroundColor: ['#f43f5e', '#10b981', '#475569'], borderColor: '#0f172a', borderWidth: 2 }]
-                    },
-                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { color: '#cbd5e1', font: { size: 11, weight: 'bold' } } } } }
-                });
-            }
-        }
-
-        let cardFilter = 'all';
-        function setFilterStatus(status) {
-            cardFilter = status;
-            const map = { all: 'fltAll', safe: 'fltSafe', minus: 'fltMinus' };
-            Object.entries(map).forEach(([key, id]) => {
-                document.getElementById(id).className = key === status
-                    ? 'px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950'
-                    : 'px-3 py-1.5 rounded-lg text-slate-400 hover:text-white';
-            });
-            renderCardWet();
-        }
-
-        function computeStocks(it) {
-            let run = it.saldo;
-            return it.in.map((v, i) => {
-                run = parseFloat((run + v - it.out[i]).toFixed(2));
-                return run;
-            });
-        }
-
-        function renderCardWet() {
-            const q = (document.getElementById('cardSearchInput').value || '').toLowerCase();
-            const currentCards = cardItemsByShift[activeShift] || cardItemsByShift[1];
-            let totalIn = 0, totalOut = 0, minusItems = 0;
-            currentCards.forEach(it => {
-                totalIn += it.in.reduce((a, b) => a + b, 0);
-                totalOut += it.out.reduce((a, b) => a + b, 0);
-                if (computeStocks(it).some(s => s < 0)) minusItems++;
-            });
-            document.getElementById('kpiTotalItems').textContent = currentCards.length;
-            document.getElementById('kpiTotalIn').textContent = fmt(totalIn);
-            document.getElementById('kpiTotalOut').textContent = fmt(totalOut);
-            document.getElementById('kpiMinusCount').textContent = minusItems;
-
-            const filtered = currentCards.filter(it => {
-                const hasMinus = computeStocks(it).some(s => s < 0);
-                return it.nama.toLowerCase().includes(q) && (cardFilter === 'all' || (cardFilter === 'minus' && hasMinus) || (cardFilter === 'safe' && !hasMinus));
-            });
-
-            document.getElementById('cardWetBody').innerHTML = filtered.map(it => {
-                const stocks = computeStocks(it);
-                const hasMinus = stocks.some(s => s < 0);
-                return `
-                    <tr>
-                        <td rowspan="3" class="px-4 py-3 font-extrabold align-middle modern-text-primary">
-                            <div>${it.nama}</div>
-                            ${hasMinus
-                                ? '<span class="mt-1.5 inline-block px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-500 text-[10px] font-black uppercase">⚠ Stok Minus</span>'
-                                : '<span class="mt-1.5 inline-block px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-500 text-[10px] font-bold uppercase">✓ Aman</span>'
-                            }
-                        </td>
-                        <td rowspan="3" class="px-3 py-2 text-center font-mono text-slate-400 align-middle">${it.sat}</td>
-                        <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-500 text-[10px] font-bold">↓ IN</span></td>
-                        <td class="px-3 py-2"></td>
-                        ${it.in.map(v => `<td class="px-3 py-2 text-right font-mono font-semibold text-emerald-500">${fmt(v)}</td>`).join('')}
-                    </tr>
-                    <tr>
-                        <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-500 text-[10px] font-bold">↑ OUT</span></td>
-                        <td class="px-3 py-2"></td>
-                        ${it.out.map(v => `<td class="px-3 py-2 text-right font-mono font-semibold text-rose-500">${fmt(v)}</td>`).join('')}
-                    </tr>
-                    <tr class="modern-stock-row font-bold">
-                        <td class="px-3 py-2.5 text-center"><span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-500 text-[10px] font-black uppercase">Stock</span></td>
-                        <td class="px-3 py-2.5 text-right font-mono font-extrabold modern-text-primary">${fmt(it.saldo)}</td>
-                        ${stocks.map(v => `<td class="px-3 py-2.5 text-right font-mono ${v < 0 ? 'text-rose-500 font-black underline' : 'modern-text-primary font-extrabold'}">${fmt(v)}</td>`).join('')}
-                    </tr>`;
-            }).join('');
-        }
-
-        // =====================================================================
-        // CHART.JS RENDERERS
-        // =====================================================================
-        let chartKat = null, chartPal = null, chartWet = null, chartOcc = null, chartRun = null;
-
-        function chartTheme() {
-            return {
-                legendColor: isLightMode ? '#1E293B' : '#CBD5E1',
-                tickColor: isLightMode ? '#334155' : '#E2E8F0',
-                tickMuted: isLightMode ? '#475569' : '#94A3B8',
-                gridColor: isLightMode ? '#E2E8F0' : '#1E293B',
-                borderColor: isLightMode ? '#FFFFFF' : '#0F172A'
-            };
-        }
-
-        function renderMasterCharts() {
-            if (typeof Chart === 'undefined') return;
-            const ct = chartTheme();
-            const cats = ['Chilled', 'Frozen', 'Sayur', 'Dry RM'];
-            const ctxKat = document.getElementById('chartKategori');
-            if (chartKat) chartKat.destroy();
-            chartKat = new Chart(ctxKat, {
-                type: 'doughnut',
-                data: {
-                    labels: cats,
-                    datasets: [{ data: cats.map(c => masterData.filter(d => d.kategori === c).length), backgroundColor: ['#22d3ee', '#3b82f6', '#10b981', '#a3e635'], borderColor: ct.borderColor, borderWidth: 2 }]
-                },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: ct.legendColor, font: { size: 11 } } } } }
-            });
-
-            const ctxPal = document.getElementById('chartPallet');
-            if (chartPal) chartPal.destroy();
-            chartPal = new Chart(ctxPal, {
-                type: 'bar',
-                data: {
-                    labels: masterData.slice(0, 8).map(i => i.nama.replace(' - Cp', '')),
-                    datasets: [{ label: 'Qty / Pallet', data: masterData.slice(0, 8).map(i => i.pallet), backgroundColor: '#f59e0b', borderRadius: 6 }]
-                },
-                options: {
-                    responsive: true, maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: { x: { ticks: { color: ct.tickMuted, font: { size: 10 } }, grid: { display: false } }, y: { ticks: { color: ct.tickMuted }, grid: { color: ct.gridColor } } }
-                }
-            });
-        }
-
-        function renderWetCharts() {
-            if (typeof Chart === 'undefined') return;
-            const ct = chartTheme();
-            const totalAyam = [1, 2, 3].map(s => shiftData[s].ayam.reduce((a, it) => a + it.ready + it.beku + it.hold + it.waste, 0));
-            const ctxW = document.getElementById('chartWetShift');
-            if (chartWet) chartWet.destroy();
-            chartWet = new Chart(ctxW, {
-                type: 'bar',
-                data: { labels: ['Shift 1', 'Shift 2', 'Shift 3'], datasets: [{ label: 'Total Wet Ayam (Kg)', data: totalAyam, backgroundColor: ['#b91c1c', '#1d4ed8', '#15803d'], borderRadius: 6 }] },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: ct.tickColor }, grid: { display: false } }, y: { ticks: { color: ct.tickMuted }, grid: { color: ct.gridColor } } } }
-            });
-
-            const ctxO = document.getElementById('chartOccupancy');
-            if (chartOcc) chartOcc.destroy();
-            chartOcc = new Chart(ctxO, {
-                type: 'line',
-                data: {
-                    labels: ['Shift 1', 'Shift 2', 'Shift 3'],
-                    datasets: [
-                        { label: 'Occupancy Meat (%)', data: [42.05, 46.59, 36.36], borderColor: '#f87171', tension: 0.3 },
-                        { label: 'Occupancy Sayur (%)', data: [7.89, 18.42, 15.79], borderColor: '#34d399', tension: 0.3 },
-                        { label: 'Occupancy Total (%)', data: [45.45, 54.55, 43.18], borderColor: '#fbbf24', tension: 0.3, borderWidth: 3 }
-                    ]
-                },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: ct.legendColor, font: { size: 11 } } } }, scales: { x: { ticks: { color: ct.tickColor }, grid: { display: false } }, y: { ticks: { color: ct.tickMuted }, grid: { color: ct.gridColor } } } }
-            });
-        }
-
-        function renderCardWetChart() {
-            if (typeof Chart === 'undefined') return;
-            const ct = chartTheme();
-            const ctxR = document.getElementById('chartRunningStock');
-            if (chartRun) chartRun.destroy();
-            const colors = ['#38bdf8', '#fb7185', '#34d399', '#fbbf24'];
-            const currentCards = cardItemsByShift[activeShift] || cardItemsByShift[1];
-            chartRun = new Chart(ctxR, {
-                type: 'line',
-                data: {
-                    labels: ['Saldo Awal', '01 Apr S1', '01 Apr S2', '01 Apr S3', '02 Apr S1'],
-                    datasets: currentCards.filter(it => it.saldo > 0).map((it, idx) => ({
-                        label: it.nama,
-                        data: [it.saldo, ...computeStocks(it)],
-                        borderColor: colors[idx % colors.length],
-                        tension: 0.3,
-                        borderWidth: 2.5
-                    }))
-                },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: ct.legendColor, font: { size: 11 } } } }, scales: { x: { ticks: { color: ct.tickColor }, grid: { display: false } }, y: { ticks: { color: ct.tickMuted }, grid: { color: ct.gridColor } } } }
-            });
-        }
-
-        function renderWetCharts() {
-            if (typeof Chart === 'undefined') return;
-            const totalAyam = [1, 2, 3].map(s => shiftData[s].ayam.reduce((a, it) => a + it.ready + it.beku + it.hold + it.waste, 0));
-            const ctxW = document.getElementById('chartWetShift');
-            if (chartWet) chartWet.destroy();
-            chartWet = new Chart(ctxW, {
-                type: 'bar',
-                data: { labels: ['Shift 1', 'Shift 2', 'Shift 3'], datasets: [{ label: 'Total Wet Ayam (Kg)', data: totalAyam, backgroundColor: ['#b91c1c', '#1d4ed8', '#15803d'], borderRadius: 6 }] },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#e2e8f0' }, grid: { display: false } }, y: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } } } }
-            });
-
-            const ctxO = document.getElementById('chartOccupancy');
-            if (chartOcc) chartOcc.destroy();
-            chartOcc = new Chart(ctxO, {
-                type: 'line',
-                data: {
-                    labels: ['Shift 1', 'Shift 2', 'Shift 3'],
-                    datasets: [
-                        { label: 'Occupancy Meat (%)', data: [42.05, 46.59, 36.36], borderColor: '#f87171', tension: 0.3 },
-                        { label: 'Occupancy Sayur (%)', data: [7.89, 18.42, 15.79], borderColor: '#34d399', tension: 0.3 },
-                        { label: 'Occupancy Total (%)', data: [45.45, 54.55, 43.18], borderColor: '#fbbf24', tension: 0.3, borderWidth: 3 }
-                    ]
-                },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#cbd5e1', font: { size: 11 } } } }, scales: { x: { ticks: { color: '#e2e8f0' }, grid: { display: false } }, y: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } } } }
-            });
-        }
-
-        function renderCardWetChart() {
-            if (typeof Chart === 'undefined') return;
-            const ctxR = document.getElementById('chartRunningStock');
-            if (chartRun) chartRun.destroy();
-            const colors = ['#38bdf8', '#fb7185', '#34d399', '#fbbf24'];
-            const currentCards = cardItemsByShift[activeShift] || cardItemsByShift[1];
-            chartRun = new Chart(ctxR, {
-                type: 'line',
-                data: {
-                    labels: ['Saldo Awal', '01 Apr S1', '01 Apr S2', '01 Apr S3', '02 Apr S1'],
-                    datasets: currentCards.filter(it => it.saldo > 0).map((it, idx) => ({
-                        label: it.nama,
-                        data: [it.saldo, ...computeStocks(it)],
-                        borderColor: colors[idx % colors.length],
-                        tension: 0.3,
-                        borderWidth: 2.5
-                    }))
-                },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#cbd5e1', font: { size: 11 } } } }, scales: { x: { ticks: { color: '#e2e8f0' }, grid: { display: false } }, y: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } } } }
-            });
-        }
-
-        window.addEventListener('DOMContentLoaded', () => {
-            renderMasterTable();
-            setShift(1);
-            renderFefo();
-            renderCardWet();
-            renderMasterCharts();
-        });
-    </script>
+    renderArea(activeZone);
+    setZoom(1);
+    updateClock();
+    window.setInterval(updateClock, 1000);
+  </script>
 </body>
 </html>
